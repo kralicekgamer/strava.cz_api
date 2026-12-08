@@ -9,6 +9,7 @@ where = ["."]
 name = "strava-cz-api"
 version = "2.6"
 description = "Rest API for strava.cz."
+dependencies = ["requests"]
 readme = "README.md"
 requires-python = ">=3.8"
 authors = [
