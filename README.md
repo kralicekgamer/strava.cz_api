@@ -1,234 +1,333 @@
-# Strava.cz rest API
-> ⚠️ **UPOZORNĚNÍ:** Strava.cz má vysoce proměnlivé prostředí (každá jídelna má jiný počet obědů, jiné názvy chodů apod.) z toho důvodu toto API **není plně univerzální**. I když jsem se snažil ho napsat univerzálně, nějaké metody nemusí plně fungovat a bude to vyžadovat vaší opravu. 
+# Strava.cz REST API
 
-Toto je **neoficiální** REST api pro stravu.cz. V tomto dokumentu je popsáno vše co potřebuješ vědet o tomto API. Je zde také vysvětleno dopodrobna jak to celé funguje.
+**Neoficiální knihovna pro Python**, se kterou si můžeš stáhnout jídelníček ze [Strava.cz](https://app.strava.cz/), zkontrolovat platby nebo přihlásit a odhlásit obědy.
+
+[Instalace](#instalace) · [Přihlášení](#přihlášení) · [Endpointy](#endpointy) · [Objednávky](#objednávky) · [Chyby](#chyby) · [Test API](#test-api) · [Verze](#verze)
+
+> ⚠️ **Každá jídelna je trochu jiná.** Liší se názvy chodů, počet jídel i to, co ti jídelna povolí. Snažil jsem se, aby knihovna fungovala co nejuniverzálněji. Pokud ti něco nejde, začni [testem API](#test-api) na svém účtu.
 
 ## Instalace
+
+Potřebuješ Python 3.8 nebo novější. Vydanou verzi nainstaluješ přes pip.
+
 ```bash
-pip install strava_cz_api
+python3 -m pip install strava-cz-api
 ```
 
-| Verze | Stav | Poznámka |
-| --- | --- | --- |
-| **1.X** | ❌ | Stará verze bez error handlingu. |
-| **2.0 - 2.5.2** | ⚠️ | Nedoladěné verze. Hodně chyb.
-| **2.5.3 - 2.5.8** | ✅ | Chybí pár endpointů |
-| **2.6** | ✅ | |
+Pokud chceš všechny metody popsané v tomhle README, stáhni si repozitář a v jeho složce spusť `python3 -m pip install -e .`. Některé novinky ještě nemusí být na PyPI.
 
-## Inicializace a autentizace
-Nejjednodušší způsob přihlášení a inicializace API je `Auth.init()`, která vrátí rovnou připravený objekt `Api`:
+### Chci jen jídelníček
+
+Na veřejný jídelníček se nemusíš přihlašovat. Stačí ti číslo jídelny.
 
 ```py
+from strava_cz_api import Public
+
+cislo = input("Číslo jídelny: ").strip()
+print(Public.getJidelnicek(cislo))
+```
+
+> ℹ️ Číslo jídelny předávej jako text. Když z `"0123"` uděláš číslo, přijdeš o první nulu.
+
+## Přihlášení
+
+Nejjednodušší je `Auth.init()`. Vrátí ti rovnou připravený objekt `Api`. Takhle si vypíšeš jídla z prvního dne nabídky a u každého uvidíš, kolik porcí máš objednaných.
+
+```py
+from getpass import getpass
 from strava_cz_api import Auth
 
-api = Auth.init("demo", "demo", "0000")
+cislo = input("Číslo jídelny: ").strip()
+jmeno = input("Uživatelské jméno: ")
+api = Auth.init(jmeno, getpass("Heslo: "), cislo, zustat_prihlasen=False)
+
+try:
+    for jidlo in api.getJidelnicekToday():
+        print(jidlo["datum"], jidlo["nazev"], jidlo["pocet"])
+finally:
+    api.logOut()
 ```
 
-Pokud potřebuješ přihlášení zpracovat ručně, můžeš použít `Auth.login()` a `Auth.getCredentials()` a následně vytvořit `Api`:
+> ℹ️ `getJidelnicekToday()` vrací první tabulku (`table0`). Pokud jídelna zveřejnila nabídku až od pondělí, můžeš v ní už v neděli vidět pondělní oběd. Vždycky si zkontroluj `datum`.
+
+Další ukázky počítají s přihlášeným `api`. Pokud je zkoušíš v příkladu výše, vlož je do bloku `try` před odhlášení.
+
+<details>
+<summary>Už mám SID</summary>
+
+Použij číslo jídelny, ke které SID patří. Hodnotu `s5url` si můžeš načíst přes `Public.getS5url()`. U S4 bývá prázdná.
 
 ```py
+from getpass import getpass
+from strava_cz_api import Api, Public
+
+cislo = input("Číslo jídelny: ").strip()
+sid = getpass("SID: ").strip()
+api = Api(sid, Public.getS5url(cislo), cislo)
+print(api.getUsername())
+```
+
+Pokud chceš relaci dál používat, nevolej `api.logOut()`. Ukončil bys tím i původní přihlášení.
+
+</details>
+
+<details>
+<summary>Chci si přihlášení zpracovat ručně</summary>
+
+```py
+from getpass import getpass
 from strava_cz_api import Api, Auth
 
-data, cookie = Auth.login("demo", "demo", "0000")
+cislo = input("Číslo jídelny: ").strip()
+jmeno = input("Uživatelské jméno: ")
+data, cookie = Auth.login(jmeno, getpass("Heslo: "), cislo)
 sid, s5url = Auth.getCredentials(data)
-api = Api(sid, s5url, "0000", cookie=cookie)
+api = Api(sid, s5url, cislo, cookie=cookie)
 ```
 
-> ℹ️ Podporované jazyky: `CZ`, `EN`, `SK`.
+`Auth.login()` vrací dvojici `(data, cookie)`. Z `data` si přes `Auth.getCredentials()` vytáhneš `sid` a `s5url`. Heslo, SID i cookie si nech pro sebe.
 
-> ℹ️ `Auth.login()` vrací `cookie` a JSON data; `Auth.getCredentials()` z nich vytáhne `sid` a `s5url`.
-
-`Auth.login()` může vyhodit `ValueError`, pokud `lang` není `CZ`, `EN` nebo `SK`. Parametr `zustat_prihlasen=False` zkrátí platnost přihlášení podle nastavení Stravy.
-
-### Ruční inicializace API
-```py
-from strava_cz_api import Api
-
-api = Api(
-    sid="00000000000000000000000000000000",
-    s5url="", 
-    cislo_jidelny="0000"
-)
-```
-
-> ℹ️ `s5url` může být hash, url či prázdné. Někdy se stane, že musí být spravný input, někdy může být prázné. Líší se od verze stravy. Většinou verze s4 s ním nepracuje.
-
+</details>
 
 ## Endpointy
 
-### Auth endpoint
+[Veřejné](#veřejné-endpointy) · [Účet a zprávy](#účet-a-zprávy) · [Jídelníček a výdej](#jídelníček-a-výdej) · [Platby a prodej](#platby-a-prodej) · [Objednávky](#objednávky)
 
-| Metoda | Endpoint | Parametry | Návratová hodnota |
-| --- | --- | --- | --- |
-| `Auth.init(username, password, cislo_jidelny, lang="CZ", zustat_prihlasen=True, cookie="NEXT_LOCALE=cs")` | `POST https://app.strava.cz/api/login` | Stejné parametry jako `Auth.login()` | Inicializovaný objekt `Api` |
-| `Auth.login(username, password, cislo_jidelny, lang="CZ", zustat_prihlasen=True, cookie="NEXT_LOCALE=cs")` | `POST https://app.strava.cz/api/login` | Uživatelské jméno, heslo, číslo jídelny, jazyk a volitelně délka přihlášení | `(data, cookie)`; `data` obsahuje přihlašovací údaje včetně `sid` a `s5url` |
-| `Auth.getCredentials(data)` | — | `data` z `Auth.login()` (dict nebo JSON řetězec) | `(sid, s5url)` pro inicializaci `Api` |
+V tabulkách najdeš metody Python knihovny a jejich hlavní HTTP požadavky. Pokud tě zajímá i samotný web Strava.cz, otevři si po stažení repozitáře [docs/index.html](docs/index.html) v prohlížeči. U jednotlivých endpointů najdeš parametry, odpovědi a informace o tom, co už je otestované.
 
-### Veřejné endpointy (bez přihlášení)
+### Veřejné endpointy
 
-| Metoda | Popis | Poznámka |
+V příkladech je `cislo` hodnota parametru `cislo_jidelny`.
+
+| Metoda | Co vrací | Endpoint |
 | --- | --- | --- |
-| `getJidelny()` | Seznam jídelen | |
-| `getJidelna()` | Informace o jídelně | |
-| `getS5url()` | URL jídelny | |
-| `getJidelnicek()` | Veřejný jídelníček | |
-| `getVersion()` | Verze softwaru jídelny | |
+| `Public.getJidelny()` | Seznam jídelen a jejich čísel | `GET /api/zarAMesta` |
+| `Public.getJidelna(cislo)` | Údaje o jídelně | `GET /api/s4Polozky` |
+| `Public.getJidelnicek(cislo, lang="CZ")` | Seznam jídel | `GET /api/jidelnicky` |
+| `Public.getJidelnicekPage(cislo, lang="CZ")` | Jídelnu, nabídku a období objednávek (`canteen`, `meals`, `objednavkyOdDo`) | `POST /api/jidelnickyPage` |
+| `Public.getVersion(cislo)` | Verzi jídelny nebo `None` | `GET /api/s4Polozky` |
+| `Public.getS5url(cislo)` | Hodnotu `s5url` pro přihlášení přes SID | `GET /api/s4Polozky` |
+| `Public.getVersionDetails(cislo)` | Na S5 verzi Stravného, verzi služby a čas aktualizace | `POST /api/verzeS5` |
 
-### Autentizované endpointy (Api)
+### Autentizace
 
-| Metoda | Popis | Poznámka |
+`Auth.init()` a `Auth.login()` mají stejné parametry. První tři jsou `username`, `password` a `cislo_jidelny`. Volitelně můžeš nastavit `lang="CZ"`, `zustat_prihlasen=True` a `cookie="NEXT_LOCALE=cs"`. Podporované jazyky jsou `CZ`, `EN` a `SK`.
+
+| Metoda | Co vrací | Endpoint |
 | --- | --- | --- |
-| `getJidelnicekToday()` | Dnešní jídelníček | Vrací list (`table0`) |
-| `getJidelnicekAll()` | Kompletní jídelníček | |
-| `getInfo()` | Informace o uživateli | Upravený payload. |
-| `userInfo()` | Veškeré info o uživateli | |
-| `getUsername()` | Uživatelské jméno | Vytahuje z `getInfo()` |
-| `getJidelna()` | Informace o jídelně | |
-| `getHistorieKlienta(date)` | Historie objednávek za měsíc | `date` = první den měsíce (např. `2025-01-01`) |
-| `getPlatby()` | Pohyby na účtu | |
-| `getMessages()` | Zprávy pro uživatele | |
-| `getProtokol()` | Vrátí protokol | |
-| `getVydej()` | Vrátí list vydaných jídel. | |
-| `postJidlo(veta, stav)` | Přihlásit/odhlásit jídlo | `stav`: 1 přihlásit, 0 odhlásit |
-| `postDen(datum, stav)` | Přihlásit/odhlásit celý den | `datum` ve formátu `YYYY-MM-DD` |
-| `postOrders()` | Uložit změny objednávek | Nutné po `postJidlo`/`postDen` |
-| `resetChanges()` | Resetuje neuložené změny v komunikaci. | |
-| `logOut()` | Odhlásí uživatele. | |
-| `zmenVydejniMisto(veta, vydejni_misto)` | Změní výdejní místo | `veta` je ID jídla a `vydejni_misto` ID výdejního místa |
-| `getOrderModalDetails(veta, cislo_jidelnicku, datum, druh, fetch_gramaze=True, fetch_hodnoceni=True)` | Detail jídla pro objednávku | Volitelně načte gramáž a hodnocení |
-| `zmenJazyk(lang)` | Změní jazyk uživatelského účtu | `lang`: `CZ`, `EN` nebo `SK` |
-| `zmenDietu(veta, dieta)` | Změní dietu jídla | |
-| `getQrPlatba()` | Údaje pro QR platbu | Číslo účtu (`ucet`) a VS (`vs`) |
-| `getPoctyJidel(datum)` | Počty objednaných jídel za den | `datum` ve formátu `YYYY-MM-DD` |
-| `getProdej()` | Seznam prodejů (nákupů) | |
-| `getMessagesAmount()` | Počet nepřečtených zpráv | |
+| `Auth.init(...)` | Přihlášený objekt `Api` | `POST /api/login` |
+| `Auth.login(...)` | Dvojici `(data, cookie)` | `POST /api/login` |
+| `Auth.getCredentials(data)` | Dvojici `(sid, s5url)` ze slovníku nebo JSON řetězce | Bez požadavku |
 
-> ⚠️ `resetTables` se používá uvnitř komunikace se Stravou. U `getInfo` je defaultně nastavený na `false`, protože s `true` může požadavek trvat velmi dlouho. `resetChanges` tuto možnost využívá pro reset neuložených změn.
+### Co moje jídelna podporuje?
 
-> ℹ️ Endpointy jsou v kódu rozdělené na GET a POST podle účelu, i když Strava.cz u některých z nich přijímá oba typy požadavků.
+```py
+print(api.getVersion())
 
-## Filtr
-Filtr pro data existuje, ale bude se dále rozšiřovat. Lze ho importovat (`from strava_cz_api import Filter`), ale zatím není zaručeno, že všude funguje správně.
+if api.supports("getVydej"):
+    print(api.getVydej())
+```
+
+Do `supports(method)` dej název metody **bez závorek**. Knihovna podle potřeby načte verzi a nastavení účtu. Když nepodporovanou metodu zavoláš přímo, dostaneš `UnsupportedFeatureError` ještě před odesláním jejího požadavku.
+
+- Knihovna podporuje **S4 i S5**. V [matici kompatibility](#verze) najdeš rozdíly mezi verzemi.
+- **Výdej, počty jídel a prodej** musí povolit i jídelna. Příznaky účtu obnovíš přes `api.getInfo()`.
+- `api.getVersion(refresh=False)` si verzi pamatuje. S `refresh=True` ji načte znovu a při další kontrole obnoví i příznaky účtu.
+
+### Účet a zprávy
+
+Další metody voláš na přihlášeném `api`. Vracejí rovnou data a cookie se aktualizuje v `api.cookie`.
+
+| Metoda | Co dělá | Endpoint |
+| --- | --- | --- |
+| `getInfo(resetTables=False)` | Načte základní údaje, konto a oprávnění | `GET /api/nactiVlastnostiPA` |
+| `userInfo()` | Načte podrobné nastavení uživatele | `GET /api/userInfo` |
+| `getUsername()` | Vrátí `id` z `getInfo()` | `GET /api/nactiVlastnostiPA` |
+| `getJidelna()` | Načte údaje jídelny podle verze | `GET /api/s4Polozky` nebo `GET /api/jidelnaS5` |
+| `getMessages()` | Načte zprávy ve `values.Zprava` | `GET /api/messagesGetList` |
+| `getMessagesAmount()` | Vrátí počty nepřečtených zpráv | `POST /api/messagesGetAmount` |
+| `getProtokol()` | Na S5 načte záznamy o aktivitě účtu | `GET /api/getProtokol` |
+| `zmenJazyk(lang)` | Od S5.13 změní jazyk účtu i klienta | `POST /api/zmenJazyk` |
+| `logOut()` | Ukončí relaci | `POST /api/logOut` |
+
+> ⚠️ Pro běžné čtení nech `resetTables=False`. S hodnotou `True` může požadavek na S5 trvat dlouho a můžeš přijít o rozpracované změny objednávek.
+
+### Jídelníček a výdej
+
+| Metoda | Co vrací | Endpoint |
+| --- | --- | --- |
+| `getJidelnicekAll()` | Celou nabídku po dnech (`table0`, `table1` atd.) | `GET /api/objednavky` |
+| `getJidelnicekToday()` | Řádky z `table0` nebo prázdný seznam | `GET /api/objednavky` |
+| `getVydej()` | Přehled vydaných jídel | `GET /api/vydej` |
+| `getPoctyJidel(datum)` | Na S5 počty jídel za den (`YYYY-MM-DD`) | `POST /api/poctyJidel` |
+| `getHistorieKlienta(date)` | Na S5 historii za měsíc. Zadej první den, např. `"2026-01-01"` | `GET /api/historieKlienta` |
+| `getOrderModalDetails(...)` | Na S5 gramáže a hodnocení vybraného jídla | `GET /api/orderModalDetails` |
+
+**Jak získat detail jídla?** Všechny čtyři údaje vezmi ze stejného řádku jídelníčku. Hodnocení se načte jen tehdy, když ho jídelna povolila.
+
+```py
+def detail_jidla(api, jidlo):
+    return api.getOrderModalDetails(
+        jidlo["veta"], jidlo["cisloJidelnicku"], jidlo["datum"], jidlo["druh"],
+        fetch_gramaze=True, fetch_hodnoceni=True,
+    )
+```
+
+**Filtr** se hodí, když tě z celé [JSON odpovědi](#struktura-jídelníčku) zajímá jen pár polí. `Filter.filter_json()` porovnává celé názvy polí bez ohledu na velikost písmen.
 
 ```py
 from strava_cz_api import Filter
 
-filtrovano = Filter.filter_json(["veta"], api.getJidelnicekAll())
-print(filtrovano)
+nabidka = api.getJidelnicekAll()
+print(Filter.filter_json(["datum", "nazev", "pocet"], nabidka))
 ```
 
-## Objednávky – správný postup
-> ⚠️ Postup u každé jídelný se může lišit. 
-Změny objednávek se ukládají ve dvou krocích:
-1. Provedení změn (`postJidlo` nebo `postDen`)
-2. Uložení (`postOrders`)
+### Platby a prodej
+
+| Metoda | Co vrací | Endpoint |
+| --- | --- | --- |
+| `getPlatby()` | Pohyby na kontě. Na S4 jsme dostali seznam, na S5 slovník s `KontoAktualni` a `KontoBudouci` | `GET /api/platby` |
+| `getProdej()` | Na S5 seznam nákupů | `POST /api/prodej` |
+| `getQrPlatba()` | Na S5 podklady pro QR platbu. Peníze se neodesílají | `POST /api/qr` |
+
+## Objednávky
+
+> ⚠️ **Na S4 se změny uloží hned, na S5 je musíš potvrdit.** Než něco odešleš, zkontroluj si datum, počet porcí a uzávěrku. V ukázkách je `jidlo` jeden konkrétní řádek, který sis vybral z `api.getJidelnicekAll()`.
+
+### S4 – pošli jen změněné řádky
+
+`postOrdersS4(zmeny)` sestaví XML a celou dávku rovnou uloží přes `POST /api/saveOrders`. Po něm už `postOrders()` nevolej. Dokud jsi dávku neodeslal, stačí ji zahodit.
 
 ```py
-data, cookie = api.postJidlo(5, 1)
-
-data, cookie = api.postOrders()
+def ulozit_s4(api, jidlo, pocet):
+    zmena = {"datum": jidlo["datum"], "druh": jidlo["druh"], "pocet": pocet}
+    return api.postOrdersS4([zmena])
 ```
 
-Nebo lze resetovat změny:
+`druh` musí být jeden znak. Stejnou kombinaci dne a druhu pošli v dávce jen jednou. `pocet` je výsledný počet porcí, takže `0` znamená odhlášení.
+
+> ⚠️ U S4 jsme otestovali sestavení XML. Skutečné uložení objednávky na jídelně zatím ověřené nemáme.
+
+### S5 – připrav změny a pak je potvrď
+
+| Metoda | Co dělá | Endpoint |
+| --- | --- | --- |
+| `postJidlo(veta, stav)` | Přihlásí (`1`) nebo odhlásí (`0`) konkrétní jídlo | `POST /api/pridejJidloS5` |
+| `postDen(datum, stav)` | Totéž pro celý den ve formátu `YYYY-MM-DD` | `POST /api/objednejDenS5` |
+| `zmenVydejniMisto(veta, vydejni_misto)` | Změní místo výdeje vybraného jídla | `POST /api/zmenVydejniMisto` |
+| `zmenDietu(veta, dieta)` | Změní dietu u vybraného jídla | `POST /api/zmenDietu` |
+| `postOrders()` | Uloží všechny připravené změny | `POST /api/saveOrders` |
+| `resetChanges()` | Zahodí neuložené změny | `POST /api/nactiVlastnostiPA` |
+
 ```py
-data, cookie = api.resetChanges()
+def objednat_s5(api, jidlo):
+    zmena = api.postJidlo(jidlo["veta"], 1)
+    print(zmena)
+    if input("Uložit všechny připravené změny? [ano/ne] ") == "ano":
+        return api.postOrders()
+    return api.resetChanges()
 ```
 
-## Návratové hodnoty
-- Většina metod vrací dict.
-- POST metody `postJidlo()`, `postDen()`, `postOrders()`, `resetChanges()` a `Auth.login()` vrací **dvojici `(data, cookie)`** z POST odpovědi.
-  - `data` - JSON response z API
-  - `cookie` - nový cookie pro další požadavky (automaticky se aktualizuje v Api objektu) 
-
-> ⚠️ Je tedy potřeba buďto nepoužívat návratové hodnoty nebo jednu z nich vrátit do prázdné proměnné (např. _). Pokud vrátíte do jedné hodnoty vrátí se vám tupple a kód pravděpodobně někde spadne.
+`resetChanges()` už uloženou objednávku nezruší. Pokud ses rozmyslel až po uložení, musíš jídlo odhlásit a změnu znovu potvrdit. Jde to jen do uzávěrky.
 
 ## Chyby
-- Error handling je dostupný přes výjimky, které lze importovat: `from strava_cz_api import StravaError`.
-- Při neúspěšném požadavku se vyhazuje `ConnectionError`.
+
+Výjimky knihovny dědí ze `StravaError`. Chyby spojení zachytíš přes `requests.RequestException`. Pokud spojení spadne při ukládání, nejdřív zkontroluj objednávky. Server už mohl změnu provést.
+
+**Proč mi QR hlásí chybu 35, i když jsem přihlášený?** Na testované jídelně se neprováděl výpočet částky. Přihlášení bylo v pořádku. `getQrPlatba()` můžeš zkusit znovu ve stejné relaci. Dokud se nastavení jídelny nezmění, může se chyba opakovat.
+
+```py
+from strava_cz_api import QrPlatbaError, UnsupportedFeatureError
+
+try:
+    platba = api.getQrPlatba()
+except UnsupportedFeatureError:
+    print("QR platba není pro tuhle jídelnu dostupná.")
+except QrPlatbaError as chyba:
+    print(chyba)
+```
+
+<details>
+<summary>Všechny chybové kódy a výjimky</summary>
 
 | Číslo chyby | Název chyby | Popis |
 | --- | --- | --- |
 | `6` | `JidelnaNenalezenaError` | Chybné číslo jídelny |
-| `14` | `NelzeVytvoritSID` |  |
+| `14` | `NelzeVytvoritSID` | Nepodařilo se vytvořit relaci |
 | `15` | `ChybneSID` | Chybný SID token při autentizaci |
 | `30` | `S5AndJidelnaPayload` | Nesedí S5URL a číslo jídelny |
-| `35` | `NelzePrihlasit` | |
-| `998` | `Timeout` | |
-| `3002` | `BackendError` | Endpoint na této verzi neexistuje. |
-| `10102` | `AuthError` | |
+| `35` | `QrPlatbaError` u QR, jinak `NelzePrihlasit` | U QR se např. neprovádí výpočet částky. |
+| `998` | `Timeout` | Vypršel časový limit na straně Stravy |
+| `3002` | `BackendError` | Systém jídelny není dostupný nebo danou funkci nepodporuje. |
+| `10102` | `AuthError` | Ověření uživatele selhalo |
 | `13201` | `S5Payload` | Špatná S5URL |
 | `13404` | `ChybnyUzivatel` | Chybné uživatelské jméno |
 | `13405` | `ChybneHesloError` | Chybné heslo |
-| `13410` | `LoginTimeout` | Login timeout na 2 h |
-| `99+` | `ApiError` | Chyba odchycena u stravy.cz |
+| `13410` | `LoginTimeout` | Dočasné omezení přihlášení |
+| `99+` | `ApiError` | Chyba na straně Strava.cz |
 
-## Příklady
-Ukázkové skripty najdeš ve složce `./examples`.
+> ℹ️ `QrPlatbaError` dědí z `NelzePrihlasit`. Po chybě 35 můžeš `getQrPlatba()` zkusit znovu bez nového přihlášení.
 
-## Časté chyby
-- Pokud číslo jídelny začíná 0 je nutné celou jídelnu je nutné poslat jako string ("0000")
-- Je nutné pracovat jak s číslem jídelny tak s5url
-- Test API nefunguje na 100%. Někdy jídelna má špatnou verzi (endpoint tam neexistuje err 3002), nebo prostě je něco špatně v jídelně nebo na straně stravy.cz.
+</details>
 
 ## Test API
-Jednoduchý živý test všech hlavních endpointů spusť příkazem:
+
+Z kořene repozitáře spusť [test_api.py](tests/test_api.py).
 
 ```bash
-python test_api.py
+python3 tests/test_api.py
 ```
 
-Test si vyžádá uživatelské jméno, heslo a číslo jídelny a vypíše `PASS` nebo
-`FAIL` pro každý endpoint.
+Zadej číslo jídelny, uživatelské jméno a heslo. Novou relaci test na konci odhlásí. Pokud už máš SID, místo jména stiskni Enter a zadej ho do skrytého vstupu. Tahle relace zůstane aktivní.
 
-## Strava verze
-- Zaznamenané strava verze společně s poznámkami. 
+| Výsledek | Co znamená |
+| --- | --- |
+| ✓ PASS | Volání prošlo. I prázdný seznam může být správná odpověď. |
+| ✗ FAIL | Volání selhalo. U metody najdeš výjimku a důvod. |
+| ! NEDOSTUPNÉ | Test metodu přeskočil nebo server vrátil chybu 3002. |
 
-| Verze | Funkčnost | Poznámka |
-| --- | --- | --- |
-| 5.15 | ❔ |
-| 5.14 | ✅ | Nejsou implementovány metody pro burzu.
-| 5.13 | ⭐ |
-| 5.12 | ❔ |
-| 5.11 | ❔ |
-| 4.65 | ❔ |
-| 4.64 | ❔ |
-| 4.51 | ⚠️ | Nefunkční endpointy: getJidelna, getProtokol, postJidlo, postDen, postOrders, resetChanges
-| 4.00 | ❔ |
+U zápisů test jen vypíše dostupnost. Nic si tím neobjednáš ani nezměníš nastavení.
 
-- ⭐ - stavěno na této verzi
-- ✅ - funkční
-- ⚠️ - problémy
-- ❔ - neotestováno
+- `python3 tests/test_api.py --offline` spustí automatické testy bez účtu a internetu.
+- `python3 tests/test_api.py --json > odpovedi.json` uloží podrobné odpovědi. Soubor může obsahovat osobní údaje, nech si ho pro sebe.
 
-## Json struktura  (s5.13) 
-```json
+## Struktura jídelníčku
+
+V `getJidelnicekAll()` najdeš pro každý den jednu tabulku. Pro objednání na S4 tě zajímají hlavně `datum` a `druh`. Na S5 použiješ `veta`. Aktuální počet objednaných porcí je v `pocet`.
+
+<details>
+<summary>Ukázat komentovaný řádek ze S5</summary>
+
+Ukázka vychází z S5.13 a obsahuje i pole z novějších verzí. Některé hodnoty se podle jídelny liší.
+
+```jsonc
 {
-    "tableX": [
+    "table0": [
         {
             "id": 0,
             "datum": "30.06.2026", // datum
-            "druh_popis": "Polévka", // část
+            "druh_popis": "Oběd", // část
             "druh_chod": "Oběd", // chod
-            "nazev": "Polévka 1", // název chodu (oběd č. 1, Řízek)
-            "popis": "Snídaně", // popis chodu
+            "nazev": "Oběd 1", // název chodu (oběd č. 1, Řízek)
+            "popis": "Oběd", // popis chodu
             "delsiPopis": "", // delší popis chodu
-            "zakazaneAlergeny": null, // ??
+            "zakazaneAlergeny": null,
             "alergeny_text": "", // alergeny
             "alergeny": [], // alergeny
-            "chod": "C", // číslo chodu (A=snídaně, B=svačina, C=oběd/balíček, D=svačina, E=večeře, F=druhá večeře)
+            "chod": "C", // označení chodu (A=snídaně, B=svačina, C=oběd/balíček, D=svačina, E=večeře, F=druhá večeře)
             "druh": "OB", // druh chodu ve zkratce
             "cena": "45.00", // cena
-            "polevka": "N", // zda pole je polévka (je v ceně)
+            "polevka": "N", // příznak polévky
             "pocet": 1, // 1 = přihlášeno, 0 = odhlášeno
             "veta": "172", // id políčka
-            "vetaDieta": "196", // ??
-            "omezeniObj": { // ???
-                "den": "", // CO - ?, VP - ?
+            "vetaDieta": "196",
+            "omezeniObj": { // omezení objednávek
+                "den": "",
                 "obj": "", // C - Nelze objednat, I - Vždy přihlášeno (polévka), V - Svátek
                 "zm": "", // C - Nelze změnit, I - Vždy přihlášeno (polévka)
-                "bur": "C" // C - Nelze obchodovat, ! - ? , I - Vždy přihlášeno (polévka), V - Svátek
+                "bur": "C" // C - Nelze obchodovat, I - Vždy přihlášeno (polévka), V - Svátek
             },
-            "burza": { // poptávání a nabízení jídel, od verze 5.14
+            "burza": { // poptávání a nabízení jídel v novějších verzích
                 "zmena": "0",
                 "ostatni": "0",
                 "nabidka": "0",
@@ -238,32 +337,30 @@ Test si vyžádá uživatelské jméno, heslo a číslo jídelny a vypíše `PAS
                 "misto": "2",
                 "mista": "2"
             },
-            "diety": { // ??
+            "diety": {
                 "dieta": "",
                 "diety": ""
             },
-            "zkratkaProduktu": "OB", // zkratka produktu (identické jako chod, u polévky chybí??)
-            "cisloJidelnicku": "1", // ??
-            "multipleNazev": "1NOběd č. 1COB", // ??
+            "zkratkaProduktu": "OB", // zkratka produktu
+            "cisloJidelnicku": "1",
+            "multipleNazev": "1NOběd č. 1COB",
             "version": 5, // verze stravy (4/5)
             "casKonec": "2026-06-29T11:50:00", // do kdy lze přihlásit
-            "casOdhlaseni": "2026-06-29T11:50:00", // do kdy lze přihlásit
+            "casOdhlaseni": "2026-06-29T11:50:00", // do kdy lze odhlásit
             "obrazky": []
-        },
-        ...
+        }
     ]
 }
 ```
 
-## Forks
-- Pokud chcete doplnit readme, otestovali jste verzi, máte poznámky nebo upravujete kód, github pull request.
+</details>
 
-## Demo
-- Demo uživatele si lze vytvořit na https://www.strava.cz/strava/Stravnik/Demo
-- Poté se lze přihlásit na https://app.strava.cz/ na jídelně `0000`
-- Demo uživatel se smaže začátkem nového měsíce
+## Příklady a demo
 
+Ve složce [examples](examples/) najdeš [veřejný jídelníček](examples/public_jidelnicek.py), [ruční přihlášení](examples/login.py) a [údaje o účtu](examples/user_info.py).
 
-## Todo
-- [ ] /api/logger
-- [ ] /api/ulozNastaveniKlienta (mnoho problémů, strava je zase random a používa náhodný MD5, subscribe mailů funguje random :D)
+Pokud nemáš vlastní účet, můžeš si [vytvořit demo účet](https://www.strava.cz/strava/Stravnik/Demo) pro jídelnu `0000`. Na začátku měsíce se demo účty mažou.
+
+## Jak přispět
+
+Funguje ti knihovna na další verzi Stravného? Pošli pull request s verzí jídelny a tím, co jsi vyzkoušel. Pokud něco selhalo, přidej název metody a číslo chyby. Heslo, SID, cookies a osobní údaje vynech.

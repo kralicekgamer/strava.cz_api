@@ -1,6 +1,11 @@
-import requests
 import json
-from .action import Get, Post
+
+from .action import Get, NelzePrihlasit, Post, QrPlatbaError
+from .compat import (
+    FLAGS, MENU, ORDER_CHANGES, S4, S5_13,
+    UnsupportedFeatureError, requires_support, supported_methods, version_number,
+)
+from .orders import iso_date, orders_xml
 
 
 class Api:
@@ -13,8 +18,45 @@ class Api:
         self.cislo_jidelny = cislo_jidelny
         self.cookie = cookie
         self.s5url = s5url
+        self._features = None
 
         self.base = "https://app.strava.cz/api"
+
+    def getVersion(self, refresh=False):
+        """Načte verzi jednou pro daného klienta. refresh=True obnoví i kontroly účtu."""
+        if refresh or not hasattr(self, "_version"):
+            self._version = Public.getVersion(self.cislo_jidelny)
+            if refresh:
+                self._features = None
+        return self._version
+
+    def _set_features(self, info):
+        keys = (*FLAGS.values(), "hodnoceni", "zakazPrihlaskou", "blokace")
+        self._features = {key: info.get(key) for key in keys}
+
+    def _feature(self, key):
+        if self._features is None:
+            self.getInfo()
+        return self._features.get(key)
+
+    def supports(self, method):
+        """Ověří název metody bez volání jejího endpointu."""
+        if method not in S4:
+            if method not in S5_13 and method != "postOrdersS4":
+                return False
+            if method not in supported_methods(self.getVersion(), self.s5url):
+                return False
+        if method in MENU and self._feature("zakazPrihlaskou") in (1, "1"):
+            return False
+        if method in ORDER_CHANGES and self._feature("blokace") in (True, "true", "1"):
+            return False
+        if method in FLAGS:
+            return self._feature(FLAGS[method]) in (1, "1")
+        return True
+
+    def _require(self, method):
+        if not self.supports(method):
+            raise UnsupportedFeatureError(f"{method} není pro tuto verzi jídelny nebo účet dostupná.")
 
     def _get(self, url, payload):
         data, self.cookie = Get.call(url, payload, cookie=self.cookie)
@@ -26,12 +68,13 @@ class Api:
 
     def getJidelnicekToday(self):
         """
-        Vrátí dnešní jídelníček.
+        Vrátí první tabulku jídelníčku (table0).
 
         :return: list[dict]
         """
         return self.getJidelnicekAll().get("table0", [])
 
+    @requires_support
     def getJidelnicekAll(self):
         """
         Vrátí celý jídelníček.
@@ -54,7 +97,7 @@ class Api:
     
     def userInfo(self):
         """
-        Vrátí info o veškeré info o uživateli.
+        Vrátí podrobné informace o uživateli.
         Vyplatí se používat jen pokud potřebujete něco co není v Api.getInfo().
 
         :return: dict 
@@ -78,6 +121,8 @@ class Api:
 
         :return: dict
         """
+        if resetTables:
+            self._require("resetChanges")
         url = f"{self.base}/nactiVlastnostiPA"
 
         payload = {
@@ -92,7 +137,9 @@ class Api:
             "frontendFunction": "refreshInformations"
         }
 
-        return self._get(url, payload)
+        info = self._get(url, payload)
+        self._set_features(info)
+        return info
 
     def getUsername(self):
         """
@@ -108,6 +155,8 @@ class Api:
 
         :return: dict
         """
+        if not self.s5url or version_number(self.getVersion()) < (5, 0):
+            return Public.getJidelna(self.cislo_jidelny)
         url = f"{self.base}/jidelnaS5"
 
         payload = {
@@ -119,6 +168,7 @@ class Api:
 
         return self._get(url, payload)
 
+    @requires_support
     def getHistorieKlienta(self, date):
         """
         Získá info o historii objednávek.
@@ -144,7 +194,7 @@ class Api:
         """
         Vrátí platby na účtu.
 
-        :return: dict
+        :return: dict nebo list
         """
         url = f"{self.base}/platby"
 
@@ -176,11 +226,12 @@ class Api:
 
         return self._get(url, payload)
 
+    @requires_support
     def getProtokol(self):
         """
         Vrátí protokol.
 
-        :return: dict
+        :return: list
         """
         url = f"{self.base}/getProtokol"
 
@@ -196,11 +247,12 @@ class Api:
 
         return self._get(url, payload)
 
+    @requires_support
     def getVydej(self):
         """
         Vrátí list vydaných jídel.
 
-        :return: dict
+        :return: list nebo dict
         """
         url = f"{self.base}/vydej"
 
@@ -214,11 +266,12 @@ class Api:
 
         return self._get(url, payload)
 
+    @requires_support
     def postJidlo(self, veta, stav):
         """
         Přihlásí nebo odhlásí jídlo.
         
-        veta = číslo políčka/jídla - jde získat např. z getJidelnicek()
+        veta = číslo políčka/jídla - jde získat např. z getJidelnicekAll()
         stav = 0 odhlásit, 1 přihlásit
 
         :return: dict
@@ -230,32 +283,42 @@ class Api:
             "sid": self.sid,
             "url": self.s5url,
             "veta": veta, 
-            "pocet": stav, # 0 ohlasit - 1 prihlasit
+            "pocet": stav, # 0 odhlásit, 1 přihlásit
             "lang": self.lang,
             "ignoreCert": "false"
         }
 
         return self._post(url, payload)
 
+    @requires_support
+    def postOrdersS4(self, zmeny):
+        """Uloží změny S4 najednou. Každý řádek obsahuje datum, druh a pocet."""
+        return self._save_orders(orders_xml(zmeny))
+
+    @requires_support
     def postOrders(self):
         """
         Uloží objednávky.
 
         :return: dict
         """
+        return self._save_orders(None)
+
+    def _save_orders(self, xml):
         url = f"{self.base}/saveOrders"
 
         payload = {
             "cislo": self.cislo_jidelny,
             "sid": self.sid,
             "url": self.s5url,
-            "xml": None,
+            "xml": xml,
             "lang": self.lang,
             "ignoreCert": "false"
         }
         
         return self._post(url, payload)
 
+    @requires_support
     def postDen(self, datum, stav):
         """
         Přihlásí nebo odhlásí celý den.
@@ -279,6 +342,7 @@ class Api:
 
         return self._post(url, payload)
 
+    @requires_support
     def resetChanges(self):
         """
         Resetuje neuložené změny v komunikaci. Může trvat dlouho!
@@ -312,6 +376,7 @@ class Api:
         if lang not in ("CZ", "EN", "SK"):
             raise ValueError("Podporované jazyky: EN, CZ, SK")
 
+        self._require("zmenJazyk")
         url = f"{self.base}/zmenJazyk"
 
         payload = {
@@ -326,12 +391,13 @@ class Api:
         self.lang = lang
         return data
 
+    @requires_support
     def getOrderModalDetails(self, veta, cislo_jidelnicku, datum, druh, fetch_gramaze=True, fetch_hodnoceni=True):
         """
         Vrátí detail jídla (gramáže, hodnocení).
 
-        veta = číslo políčka/jídla - jde získat např. z getJidelnicek()
-        cislo_jidelnicku, datum, druh = hodnoty jídla z getJidelnicek()
+        veta = číslo políčka/jídla - jde získat např. z getJidelnicekAll()
+        cislo_jidelnicku, datum, druh = hodnoty jídla z getJidelnicekAll()
         fetch_gramaze = načíst gramáže
         fetch_hodnoceni = načíst hodnocení
 
@@ -347,19 +413,20 @@ class Api:
             "ignoreCert": "false",
             "lang": self.lang,
             "cisloJidelnicku": cislo_jidelnicku,
-            "datum": datum,
+            "datum": iso_date(datum),
             "druh": druh,
             "fetchGramaze": fetch_gramaze,
-            "fetchHodnoceni": fetch_hodnoceni
+            "fetchHodnoceni": fetch_hodnoceni and self._feature("hodnoceni") in (1, "1")
         }
 
         return self._get(url, payload)
 
+    @requires_support
     def zmenVydejniMisto(self, veta, vydejni_misto):
         """
         Změní výdejní místo jídla.
 
-        veta = číslo políčka/jídla - jde získat např. z getJidelnicek()
+        veta = číslo políčka/jídla - jde získat např. z getJidelnicekAll()
         vydejni_misto = číslo výdejního místa
 
         :return: dict
@@ -378,11 +445,12 @@ class Api:
 
         return self._post(url, payload)
 
+    @requires_support
     def zmenDietu(self, veta, dieta):
         """
         Změní dietu jídla.
 
-        veta = číslo políčka/jídla - jde získat např. z getJidelnicek()
+        veta = číslo políčka/jídla - jde získat např. z getJidelnicekAll()
         dieta = číslo diety
 
         :return: dict
@@ -401,10 +469,12 @@ class Api:
 
         return self._post(url, payload)
 
+    @requires_support
     def getQrPlatba(self):
         """
-        Vrátí údaje pro QR platbu (číslo účtu, VS).
+        Načte podklady pro QR platbu. Platbu neodesílá.
 
+        :raises QrPlatbaError: Server vrátil kód 35 pro /api/qr.
         :return: dict
         """
         url = f"{self.base}/qr"
@@ -417,15 +487,19 @@ class Api:
             "ignoreCert": "false"
         }
 
-        return self._post(url, payload)
+        try:
+            return self._post(url, payload)
+        except NelzePrihlasit as error:
+            raise QrPlatbaError(str(error)) from error
 
+    @requires_support
     def getPoctyJidel(self, datum):
         """
         Vrátí počty objednaných jídel za den.
 
         datum = datum dne (např. 2025-12-30)
 
-        :return: dict
+        :return: list
         """
         url = f"{self.base}/poctyJidel"
 
@@ -441,11 +515,12 @@ class Api:
 
         return self._post(url, payload)
 
+    @requires_support
     def getProdej(self):
         """
         Vrátí seznam prodejů (nákupů) uživatele.
 
-        :return: dict
+        :return: list
         """
         url = f"{self.base}/prodej"
 
@@ -480,7 +555,7 @@ class Api:
         """
         Odhlásí uživatele.
 
-        :return: dict
+        :return: bool
         """
         url = f"{self.base}/logOut"
 
@@ -497,11 +572,35 @@ class Api:
 
 class Public:
     @staticmethod
+    def getJidelnicekPage(cislo_jidelny, lang="CZ"):
+        """Veřejná stránka jídelníčku včetně údajů jídelny a rozsahu objednávek."""
+        if lang not in ("CZ", "EN", "SK"):
+            raise ValueError("Podporované jazyky: EN, CZ, SK")
+        data, _ = Post.call("https://app.strava.cz/api/jidelnickyPage", {
+            "cislo": cislo_jidelny, "lang": lang
+        }, "NEXT_LOCALE=cs")
+        return data
+
+    @staticmethod
+    def getVersionDetails(cislo_jidelny):
+        """Verze Stravného a webových služeb včetně poslední aktualizace (S5)."""
+        if version_number(Public.getVersion(cislo_jidelny)) < (5, 0):
+            raise UnsupportedFeatureError("getVersionDetails vyžaduje Stravné 5.")
+        url = Public.getS5url(cislo_jidelny)
+        if not url:
+            raise UnsupportedFeatureError("Jídelna nemá s5url.")
+        data, _ = Post.call("https://app.strava.cz/api/verzeS5", {
+            "cislo": cislo_jidelny, "url": url, "lang": "CZ",
+            "ignoreCert": False, "getLastActualization": True
+        }, "NEXT_LOCALE=cs")
+        return data
+
+    @staticmethod
     def getJidelnicek(cislo_jidelny, lang="CZ"):
         """
         Získání veřejného jídelníčku.
 
-        :return: dict
+        :return: list
         """
         if lang not in ("CZ", "EN", "SK"):
             raise ValueError("Podporované jazyky: EN, CZ, SK")
@@ -541,9 +640,11 @@ class Public:
         """
         Pomocná metoda co vrátí verzi softwaru jídelny.
 
-        :return: str
+        :return: str nebo None
         """
         verze = Public.getJidelna(cislo_jidelny).get("verze")
+        if isinstance(verze, str):
+            return verze or None
         return verze[0] if verze else None
 
     @staticmethod
@@ -554,6 +655,8 @@ class Public:
         :return: str - s5url jídelny
         """
         urls = Public.getJidelna(cislo_jidelny).get("urlwsdl_s")
+        if isinstance(urls, str):
+            return urls
         return urls[0] if urls else ""
 
     @staticmethod
@@ -561,7 +664,7 @@ class Public:
         """
         Vrátí seznam všech jídelen a jejich čísel.
 
-        :return: dict
+        :return: list
         """
         url = "https://app.strava.cz/api/zarAMesta"
         
@@ -590,7 +693,10 @@ class Auth:
             cookie=cookie
         )
         sid, s5url = Auth.getCredentials(data)
-        return Api(sid, s5url, cislo_jidelny, cookie=session_cookie, lang=lang)
+        api = Api(sid, s5url, cislo_jidelny, cookie=session_cookie, lang=lang)
+        if isinstance(data, dict) and isinstance(data.get("uzivatel"), dict):
+            api._set_features(data["uzivatel"])
+        return api
 
     @staticmethod
     def login(username, password, cislo_jidelny, lang="CZ", zustat_prihlasen=True, cookie="NEXT_LOCALE=cs"):

@@ -1,5 +1,7 @@
 import requests
-import json
+
+# Připojení a čekání na data v sekundách. Obnova objednávek může být pomalá.
+REQUEST_TIMEOUT = (10, 60)
 
 class StravaError(Exception):
     pass
@@ -21,6 +23,9 @@ class ChybnyUzivatel(StravaError):
 
 class NelzePrihlasit(StravaError):
     pass
+
+class QrPlatbaError(NelzePrihlasit):
+    """Server odmítl přípravu QR platby s kódem 35."""
 
 class NelzeVytvoritSID(StravaError):
     pass
@@ -52,6 +57,8 @@ def raise_api_error(data):
         return
 
     number = data.get("number")
+    if isinstance(number, str) and number.isdecimal():
+        number = int(number)
     message = data.get("message", "Neznámá chyba")
 
     exc = ERROR_MAP.get(number, StravaError)
@@ -92,6 +99,19 @@ def merge_cookies(old_cookie, response_cookies):
     return "; ".join([f"{k}={v}" for k, v in cookies.items()])
 
 
+def read_response(response, headers):
+    try:
+        data = response.json()
+    except requests.exceptions.JSONDecodeError:
+        response.raise_for_status()
+        raise
+
+    # I při HTTP chybě může Strava vrátit konkrétní číslo chyby v JSON.
+    raise_api_error(data)
+    response.raise_for_status()
+    return data, merge_cookies(headers.get("Cookie", ""), response.cookies)
+
+
 class Get:
     @staticmethod
     def call(url, payload, cookie=None, headers=None):
@@ -105,15 +125,8 @@ class Get:
             else:
                 headers["Cookie"] = "NEXT_LOCALE=cs; multiContextSession=%7B%22printOpen%22%3A%7B%22value%22%3Afalse%2C%22expiration%22%3A-1%7D%7D"
 
-        response = requests.get(url, headers=headers, json=payload)
-            
-        data = response.json()
-
-        raise_api_error(data)
-
-        new_cookie = merge_cookies(headers.get("Cookie", ""), response.cookies)
-
-        return data, new_cookie
+        response = requests.get(url, headers=headers, json=payload, timeout=REQUEST_TIMEOUT)
+        return read_response(response, headers)
 
 
 class Post:
@@ -126,12 +139,5 @@ class Post:
                 "Referer": "https://app.strava.cz/"
             }
 
-        response = requests.post(url, headers=headers, json=payload)
-
-        data = response.json()
-
-        raise_api_error(data)
-
-        new_cookie = merge_cookies(headers.get("Cookie", ""), response.cookies)
-
-        return data, new_cookie
+        response = requests.post(url, headers=headers, json=payload, timeout=REQUEST_TIMEOUT)
+        return read_response(response, headers)

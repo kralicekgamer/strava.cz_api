@@ -2,3 +2,14 @@ test.py
 __pycache__/
 .directory
 endpoint
+/odpovedi.json
+/outputs/
+/output/playwright/
+/.playwright-cli/
+.venv/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.coverage

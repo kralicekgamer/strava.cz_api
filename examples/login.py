@@ -1,25 +1,21 @@
 # made by OpiKula
-from strava_cz_api import Api, Auth, StravaError
 import getpass
 
-# Ziskame od uzivatele credentials
-username = input("Zadej zde svoje uživatelské jméno: ")
-password = getpass.getpass("Zadej zde svoje heslo: ")
-jidelna = input("Zadej zde číslo jídelny: ")
+from strava_cz_api import Api, Auth, StravaError
 
-# Poslani post requestu a getnuti SID a s5url
+username = input("Zadej uživatelské jméno: ")
+password = getpass.getpass("Zadej heslo: ")
+jidelna = input("Zadej číslo jídelny: ").strip()
+
+# Ruční přihlášení pro případ, že potřebuješ pracovat i s daty z loginu.
 try:
-    data, _ = Auth.login(username, password, jidelna)
+    data, cookie = Auth.login(username, password, jidelna, zustat_prihlasen=False)
+except StravaError as error:
+    raise SystemExit(f"Přihlášení selhalo: {error}")
 
-except StravaError:
-    print("Chybné heslo")
-    exit()
-
-# ziskame sid a s5url
 sid, s5url = Auth.getCredentials(data)
-
-# Inicializujeme spojeni a vytiskneme jidelnicek
-example = Api(sid, s5url, jidelna)
-
-
-print(example.getJidelnicekToday())
+api = Api(sid, s5url, jidelna, cookie=cookie)
+try:
+    print(api.getJidelnicekToday())
+finally:
+    api.logOut()
