@@ -75,6 +75,7 @@ td {overflow-wrap:anywhere}
 .evidence .bar {padding:7px 0;font-weight:450}
 .evidence .bar + .bar {border-top:1px solid var(--line)}
 .notice {border-left:3px solid #d88a26; padding:10px 14px;background:#fffaef; color:#774114; font-size:14px; margin:18px 0}
+.ai-warning {border-color:#c62828;background:#ffeded;color:#941b1b}
 .pager {border-top:1px solid var(--line); justify-content:space-between;margin:32px 0 24px;padding-top:18px; font-size:14px}
 .pager a {overflow-wrap:anywhere}
 .overview {max-width:1080px}
@@ -83,7 +84,12 @@ td {overflow-wrap:anywhere}
 .stats div {flex:1;background:#f4f8f8; padding:15px 20px; border-radius:10px; min-width:155px; color:var(--dim);font-size:14px}
 .stats b {display:block;color:var(--ink);font-size:26px}
 .wrap {overflow-x:auto}
-.wrap table {min-width:540px}
+.wrap table {table-layout:fixed}
+.wrap :is(th,td):not(:first-child) {width:clamp(72px,15%,145px);text-align:center;vertical-align:middle}
+.symbol {padding:5px;vertical-align:middle}
+.book {background:#e5f1ff;color:#175db4}
+.legend,.legend>span {display:flex;align-items:center;gap:7px}
+.legend {flex-wrap:wrap;gap:10px 20px;font-size:13px}
 footer {color:var(--dim); margin-top:24px;font-size:12px}
 @media (max-width:1120px) {.split {grid-template-columns:1fr}.split>div {min-width:0}.samples {display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));align-items:start}.samples .panel {margin:0}.samples .meta {grid-column:1/-1}}
 @media (max-width:860px) {

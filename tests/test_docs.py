@@ -44,7 +44,7 @@ class DocumentationTests(unittest.TestCase):
         paths = set(re.findall(r"(?:\{self.base\}|https://app.strava.cz/api)/([a-zA-Z0-9]+)", source))
         self.assertTrue(AUTHOR_TESTED <= paths)
         self.assertEqual(paths, set(re.findall(r"/api/([a-zA-Z0-9]+)", self.readme)))
-        self.assertTrue(paths <= {row["path"] for row in self.rows})
+        self.assertEqual(paths, {row["path"] for row in self.rows if row["implemented"]})
 
     def test_personal_verification_is_explicit(self):
         """HTML – osobní ověření autorem"""

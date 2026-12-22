@@ -90,7 +90,8 @@ const base = "https://app.strava.cz/api/";
 const active = ()=>location.hash.slice(1) || "jidelnickyPage";
 const groups = [...new Set(endpoints.map(r=>r.group))];
 const filters = [
-  ["Všechny endpointy",()=>true],["Autor testoval",r=>r.author],["Autor nepotvrdil",r=>!r.author],
+  ["Všechny endpointy",()=>true],["V Python API",r=>r.implemented],["Pouze v dokumentaci",r=>!r.implemented],
+  ["Člověk",r=>r.author],["AI",r=>!r.author],
   ["Živě měřeno",r=>r.s4||r.s5],["Bez živého měření",r=>!r.s4&&!r.s5],
   ["Čtení",r=>r.type==="Čtení"],["Operace se změnou",r=>r.type!=="Čtení"]
 ];
@@ -122,10 +123,11 @@ function method(r) {
   const pager=(item,prefix)=>item?`<a href="#${item.path}">${prefix} ${item.path}</a>`:"<span></span>";
   return `<div class="crumb"><a href="#prehled">API</a><span>/</span>${r.group}</div>
     <div class="split"><div><h1>${r.title}</h1>
+    ${!r.author ? '<div class="notice ai-warning" role="note"><strong>Tento popis vytvořila AI.</strong> Informace o endpointu nejsou ověřené.</div>' : ""}
     <div class="route"><span class="tag ${http.toLowerCase()}">${http}</span><code class="path">/api/${r.path}</code></div>
     <p>${r.description}</p>
     <div class="tags"><span class="tag version">${r.version}</span><span class="tag ${r.type==="Čtení"?"":"warn"}">${r.type}</span>
-    <span class="tag ${r.author?"ok":""}">${r.author?"✓ Autor testoval":"Autor nepotvrdil"}</span></div>
+    ${implementation(r)} ${origin(r)}</div>
     ${r.type==="Zápis"?'<div class="notice">Tato operace může změnit data nebo odeslat zprávu. Ukázka nic neodesílá.</div>':""}
     <h2>Parametry požadavku</h2>
     <table class="params"><thead><tr><th>Pole</th><th>Význam</th></tr></thead><tbody>
@@ -144,13 +146,26 @@ function method(r) {
     <p class="meta">Ukázky JSON jsou zkrácené. Hodnoty v lomených závorkách jsou zástupné. ${r.path==="qr"?"Chyba pochází ze skutečné odpovědi.":r.path in examples?"Data v příkladu jsou modelová.":"Chybí spolehlivý vzorek návratových dat."}</p></div></div>
     <div class="pager">${pager(endpoints[i-1],"←")}${pager(endpoints[i+1],"→")}</div>`;
 }
+function icon(label, style, shape) {
+  return `<span class="tag symbol ${style}" role="img" aria-label="${label}" title="${label}">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${shape}</svg></span>`;
+}
+function implementation(r) {
+  return r.implemented
+    ? icon("V Python API","ok",'<path d="M4 12l5 5L20 6"/>')
+    : icon("Pouze v docs","book",'<path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>');
+}
+function origin(r) {
+  return r.author
+    ? icon("Člověk","",'<circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 6 0 0 1 16 0v2"/>')
+    : icon("AI","",'<rect x="4" y="7" width="16" height="14" rx="3"/><path d="M12 7V3H9M2 13v3m20-3v3M9 12v2m6-2v2m-5 3h4"/>');
+}
 function overview(){
-  return `<div class="overview"><div class="crumb">Strava.cz <span>/</span> Přehled</div><h1>HTTP rozhraní Strava.cz</h1>
-  <p>Neoficiální reference volání aplikace <a href="https://app.strava.cz/">app.strava.cz</a>. Základní adresa je <code>${base}</code>. Dokumentace funguje offline a požadavky sama neodesílá.</p>
-  <div class="stats"><div><b>${endpoints.length}</b>popsaných cest</div><div><b>${endpoints.filter(r=>r.author).length}</b>testoval autor</div><div><b>${endpoints.filter(r=>r.s4||r.s5).length}</b>živě měřeno</div></div>
-  <p>Začni <a href="#s4Polozky">údaji jídelny</a>, <a href="#jidelnickyPage">veřejnou nabídkou</a> nebo <a href="#login">přihlášením</a>. Rozdíly S4 a S5 vysvětluje <a href="#verze">přehled verzí a chyb</a>. Pythonová knihovna <a href="../README.md">strava-cz-api</a> je samostatná nadstavba.</p>
-  ${groups.map(g=>`<h2>${g}</h2><div class="wrap"><table><thead><tr><th>Cesta v /api/</th><th>Autor testoval</th><th>4.51</th><th>5.15</th></tr></thead><tbody>
-  ${endpoints.filter(r=>r.group===g).map(r=>`<tr><td><a href="#${r.path}">${r.path}</a><br><span class="meta">${r.title}</span></td><td>${r.author?"Ano":"Nepotvrzeno"}</td><td>${status(r.s4)}</td><td>${status(r.s5)}</td></tr>`).join("")}</tbody></table></div>`).join("")}</div>`;
+  return `<div class="overview"><div class="crumb">Strava.cz <span>/</span> Přehled</div><h1>Přehled endpointů Strava.cz</h1>
+  <div class="stats"><div><b>${endpoints.length}</b>popsaných cest</div><div><b>${endpoints.filter(r=>r.implemented).length}</b>v Python API</div><div><b>${endpoints.filter(r=>!r.implemented).length}</b>pouze v docs</div></div>
+  <div class="legend"><span>${implementation({implemented:true})} V Python API</span><span>${implementation({implemented:false})} Pouze v docs</span><span>${origin({author:true})} Člověk</span><span>${origin({author:false})} AI</span></div>
+  ${groups.map(g=>`<h2>${g}</h2><div class="wrap"><table><thead><tr><th>Cesta v /api/</th><th>Python API</th><th>Původ</th></tr></thead><tbody>
+  ${endpoints.filter(r=>r.group===g).map(r=>`<tr><td><a href="#${r.path}">${r.path}</a><br><span class="meta">${r.title}</span></td><td>${implementation(r)}</td><td>${origin(r)}</td></tr>`).join("")}</tbody></table></div>`).join("")}</div>`;
 }
 function versions(){
   return `<div class="overview"><div class="crumb">Strava.cz <span>/</span> Rozhraní</div><h1>Verze a chyby</h1>
