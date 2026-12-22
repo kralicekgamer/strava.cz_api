@@ -1,5 +1,7 @@
 # Strava.cz REST API
 
+Dokumentaci REST API najdeš na **[https://strava.kralyk.dev/](https://strava.kralyk.dev/)**.
+
 **Neoficiální knihovna pro Python**, se kterou si můžeš stáhnout jídelníček ze [Strava.cz](https://app.strava.cz/), zkontrolovat platby nebo přihlásit a odhlásit obědy.
 
 [Instalace](#instalace) · [Přihlášení](#přihlášení) · [Endpointy](#endpointy) · [Objednávky](#objednávky) · [Chyby](#chyby) · [Test API](#test-api) · [Verze](#verze)
