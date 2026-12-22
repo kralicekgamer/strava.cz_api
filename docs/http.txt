@@ -1,0 +1,64 @@
+# Strava.cz přímo přes HTTP
+
+Podklad pro vlastní aplikaci nebo klientskou knihovnu v libovolném jazyce. Nepotřebuješ Python ani spouštění JavaScriptu z dokumentace. Jde o neoficiální pozorování webu app.strava.cz a dvou jídelen, nikoli o zaručenou specifikaci serveru.
+
+## Najdi existující poznatky
+
+Stáhni https://strava.kralyk.dev/endpoints.json nebo otevři docs/endpoints.json ze stejné revize repozitáře. Pro práci s jednou funkcí vyber jen její položku. Například v terminálu s jq
+
+    jq '.endpoints[] | select(.path == "objednavky")' docs/endpoints.json
+
+Pro hledání podle tématu vypiš názvy a popisy
+
+    jq -r '.endpoints[] | [.group, .path, .title] | @tsv' docs/endpoints.json
+
+Adresu sestav jako baseUrl + path. Zachovej velikost písmen. Detail stejné cesty na webu najdeš na https://strava.kralyk.dev/#objednavky po nahrazení části za #.
+
+- implementedInPython označuje použití cesty v knihovně. I při false můžeš vycházet z popisu webu.
+- testedByAuthor značí osobní test autora. Při false ber popis od AI jako neověřený. Ani true nedokládá každou variantu těla či úspěch na tvé jídelně.
+- webMethod pochází z webového klienta. null u jidelnicky označuje starší cestu známou z Pythonu. measurements uvádí zvlášť verzi jídelny, skutečně použitou metodu a výsledek měření asistentem. Prázdné pole znamená bez měření. "část" je dílčí chyba, číselný řetězec je kód služby.
+- versionHint shrnuje předpokládanou podporu. PA a Patron jsou režimy účtu. Hranice verzí neodvozuj z jediného úspěchu.
+- parameters popisuje známá pole napříč variantami. requestExamples jsou zkrácené vzory. Zástupné hodnoty ani číslo 0000 nepoužívej jako živá data. Neznámá povinná pole nehádej.
+- returns a notes obsahují poznatky o výsledku a výjimkách. responseExample.kind rozlišuje model a výřez chyby. null znamená chybějící ukázku, nikoli očekávanou prázdnou odpověď.
+
+## První ověření bez účtu
+
+Zadej číslo své jídelny jako čtyři číslice včetně počátečních nul. Tento příklad posílá jediný veřejný požadavek podle Public.getJidelnicekPage. Spouštěj v terminálu s Bash a curl.
+
+```bash
+read -r -p 'Číslo jídelny: ' cislo
+if [[ $cislo =~ ^[0-9]{4}$ ]]; then
+  curl --silent --show-error --max-time 60 \
+    --header 'Content-Type: text/plain;charset=UTF-8' \
+    --header 'Referer: https://app.strava.cz/' \
+    --cookie 'NEXT_LOCALE=cs' \
+    --data-raw "{\"cislo\":\"$cislo\",\"lang\":\"CZ\"}" \
+    --write-out '\nHTTP %{http_code}\n' \
+    https://app.strava.cz/api/jidelnickyPage
+fi
+```
+
+Porovnej HTTP stav a typy polí canteen, meals a objednavkyOdDo s ukázkou. Prázdná nabídka sama o sobě neznamená chybu přenosu. Pro verzi a směrování použij s4Polozky, zejména verze[0] a urlwsdl_s[0]. Prázdné směrování je u S4 běžné. Na S5 rozlišuj verzi jídelny od verze služby vrácené přes verzeS5.
+
+## Vlastní klient
+
+1. Vyber jen cesty potřebné pro danou funkci. Web používá POST s JSON. Python u některých čtení posílá GET s tělem JSON. Pokud tvůj klient tělo GET nepodporuje, podívej se na webMethod a ověř webovou variantu samostatně. Neměň tělo bez důkazu na URL parametry. Úspěch curl nedokládá podporu CORS v prohlížeči.
+2. Pro soukromá data použij vlastní oprávněný účet. login vytvoří relaci. Uchovej cookies včetně aktualizací odděleně pro každý účet a použij vrácené sid, cislo a s5url. Některé cesty očekávají směrování pod názvem url. Kopíruj názvy přesně podle konkrétního volání.
+3. nactiVlastnostiPA čti s resetTables=false. Respektuj příznaky účtu včetně vydej, pocetJidel, prodej a omezení objednávek. Převzatou relaci nech aktivní. Vlastní dočasnou relaci ukonči přes logOut.
+4. Pro přihlášený jídelníček čti objednavky. Najdi table0, table1 a další podle skutečné odpovědi. Porovnej datum každého řádku. Při přenosu Python varianty dej pozor, že klient u objednavky posílá ignoreCert jako řetězec "false". Obecný vzor používá boolean. Nevypínej ověřování TLS.
+5. U každé odpovědi zkontroluj HTTP stav, JSON a případné vnořené chyby. I HTTP 555 může nést number a message. Kód 3002 sám nedokazuje nepodporovanou verzi. Význam kódu 35 závisí na cestě. Podrobnosti jsou v errors a notes.
+6. Zápisy, změny nastavení a potvrzení zpráv zkoušej na simulovaných odpovědích. Nepouštěj hromadně celý katalog. S4 posílá změny jako escapované XML VFPData do saveOrders. Přesnou strukturu najdeš v orders.py. S5 mění položky postupně a ukládá přes saveOrders s xml=null. Živé měření tyto zápisy neověřilo. Po výpadku zápis automaticky neopakuj.
+
+## Jak zaznamenat vlastní ověření
+
+Ulož si datum, verzi jídelny, typ účtu, cestu, HTTP metodu, typy vstupních polí, HTTP stav, kód služby a anonymizovanou strukturu odpovědi. Odděl očekávání z katalogu od vlastního výsledku. Zaznamenej i prázdné seznamy, chybějící pole a rozdíly v typech. Nepřepisuj autorovo ověření výsledkem jiného účtu. Neposílej hesla, SID, cookies ani osobní údaje do chatu nebo repozitáře.
+
+Pokud výsledek nesedí, porovnej verzi, oprávnění, směrování a konkrétní variantu těla. U cesty bez vzorku si vyžádej anonymizovanou odpověď. Z potvrzených variant vytvoř testy ve svém jazyce.
+
+## Zdrojové podklady
+
+- https://strava.kralyk.dev/#verze
+- https://github.com/kralicekgamer/strava.cz_api/blob/master/strava_cz_api/strava.py
+- https://github.com/kralicekgamer/strava.cz_api/blob/master/strava_cz_api/action.py
+- https://github.com/kralicekgamer/strava.cz_api/blob/master/strava_cz_api/orders.py
+- https://github.com/kralicekgamer/strava.cz_api/blob/master/strava_cz_api/compat.py

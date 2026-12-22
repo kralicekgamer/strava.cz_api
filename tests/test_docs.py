@@ -52,7 +52,7 @@ class DocumentationTests(unittest.TestCase):
 
     def test_catalog_fields_and_measurements(self):
         """HTML – parametry a výsledky měření"""
-        script = (ROOT / "docs/app.js").read_text(encoding="utf-8")
+        script = (ROOT / "docs/reference.js").read_text(encoding="utf-8")
         fields = set(re.findall(r'\b(\w+): "', script.split("};", 1)[0]))
         self.assertEqual(len(self.rows), len({row["path"] for row in self.rows}))
         for row in self.rows:
@@ -64,3 +64,20 @@ class DocumentationTests(unittest.TestCase):
                 self.assertIn(row["query"], ("GET", "POST"))
                 for version in ("s4", "s5"):
                     self.assertIn(row[version], (None, "OK", "část", "35", "3002"))
+
+    def test_agent_signatures(self):
+        """llms.txt – veřejné signatury klienta"""
+        guide = (ROOT / "docs/llms.txt").read_text(encoding="utf-8")
+        expected = []
+        for cls in (Public, Auth, Api, Filter):
+            if cls is Api:
+                signature = inspect.signature(Api)
+                params = [p.replace(default=Ellipsis) if p.name == "cookie" else p
+                          for p in signature.parameters.values()]
+                expected.append("Api" + str(signature.replace(parameters=params)).replace("Ellipsis", "..."))
+            for name, method in inspect.getmembers(cls, inspect.isfunction):
+                if not name.startswith("_"):
+                    signature = inspect.signature(method)
+                    params = [p for p in signature.parameters.values() if p.name != "self"]
+                    expected.append(f"{cls.__name__}.{name}{signature.replace(parameters=params)}")
+        self.assertEqual(expected, guide.split("```text\n")[-1].split("\n```")[0].splitlines())

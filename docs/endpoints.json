@@ -1,0 +1,2713 @@
+{
+  "baseUrl": "https://app.strava.cz/api/",
+  "observedAt": "2026-12-21",
+  "guide": "https://strava.kralyk.dev/http.txt",
+  "caveat": "Modelová těla nejsou zachycené požadavky. Povinnost polí není ověřena. Chybějící měření neznamená nepodporovanou funkci.",
+  "errors": {
+    "6": "Jídelna nenalezena.",
+    "35": "Význam závisí na operaci. U QR se neprovádí výpočet částky. U formulářů web zpracovává validační zprávy.",
+    "998": "Vypršení časového limitu.",
+    "3002": "Nedostupný systém jídelny. Samotný kód nedokazuje trvalou nekompatibilitu.",
+    "10102": "Ověření identity.",
+    "13410": "Dočasné omezení přihlášení.",
+    "14 / 15": "Vytvoření nebo platnost SID.",
+    "30 / 13201": "Nesoulad údajů jídelny nebo směrování.",
+    "13404 / 13405": "Jméno nebo heslo."
+  },
+  "endpoints": [
+    {
+      "path": "jidelnickyPage",
+      "title": "Veřejný jídelníček",
+      "group": "Veřejné informace",
+      "type": "Čtení",
+      "description": "Načte jídelníček a údaje jídelny v jednom požadavku. Číslo jídelny včetně úvodních nul pošli jako řetězec.",
+      "versionHint": "S4 / S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "POST",
+          "result": "OK"
+        },
+        {
+          "version": "5.15",
+          "method": "POST",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "0000",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Objekt s canteen (údaje jídelny), meals (tabulky jídel po dnech) a objednavkyOdDo (rozsah nabídky).",
+      "responseExample": {
+        "kind": "model",
+        "body": {
+          "canteen": {
+            "v_nazev": [
+              "Demo jídelna"
+            ],
+            "verze": [
+              "4.51"
+            ]
+          },
+          "meals": {
+            "table0": [
+              {
+                "datum": "21.12.2026",
+                "druh": "1",
+                "nazev": "Chléb se sýrem"
+              }
+            ]
+          },
+          "objednavkyOdDo": "21.12.2026 - 31.12.2026"
+        }
+      },
+      "notes": null
+    },
+    {
+      "path": "zarAMesta",
+      "title": "Seznam jídelen",
+      "group": "Veřejné informace",
+      "type": "Čtení",
+      "description": "Vyhledávání jídelen a měst na webu. Nevyžaduje číslo jídelny.",
+      "versionHint": "Společné",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "GET",
+          "result": "OK"
+        },
+        {
+          "version": "5.15",
+          "method": "GET",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "lang": "CZ"
+        }
+      },
+      "returns": "Pole jídelen. Web používá mimo jiné v_mesto[0] a číslo zařízení.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "s4Polozky",
+      "title": "Vlastnosti jídelny",
+      "group": "Veřejné informace",
+      "type": "Čtení",
+      "description": "Vybere konkrétní údaje. V polozky se posílají názvy oddělené čárkou. Slouží také ke zjištění verze a směrování.",
+      "versionHint": "S4 / S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "GET",
+          "result": "OK"
+        },
+        {
+          "version": "5.15",
+          "method": "GET",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "polozky": "Seznam sloupců oddělených čárkami.",
+        "decodedUrl": "Volitelná volba diagnostické obrazovky."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "0000",
+          "lang": "CZ",
+          "polozky": "V_NAZEV,VERZE,URLWSDL_S-URL"
+        }
+      },
+      "returns": "Objekt se sloupci jako pole. Například verze[0], v_nazev[0], zarizeni[0], urlwsdl_s[0] a ign_cert[0]. Na S4 může být urlwsdl_s[0] prázdné.",
+      "responseExample": {
+        "kind": "model",
+        "body": {
+          "verze": [
+            "4.51"
+          ],
+          "urlwsdl_s": [
+            ""
+          ],
+          "zarizeni": [
+            "0000"
+          ]
+        }
+      },
+      "notes": null
+    },
+    {
+      "path": "jidelnicky",
+      "title": "Samostatná nabídka",
+      "group": "Veřejné informace",
+      "type": "Čtení",
+      "description": "Starší způsob načtení veřejné nabídky. Vyžaduje předchozí získání s5url z údajů jídelny. Známý z původního klienta, v posledním webu se používá jidelnickyPage.",
+      "versionHint": "S4 / S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": null,
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "GET",
+          "result": "OK"
+        },
+        {
+          "version": "5.15",
+          "method": "GET",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "s5url": "Směrovací hodnota jídelny z přihlášení nebo s4Polozky.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "0000",
+          "s5url": "<s5url>",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Pole s nabídkou. Struktura se liší od přihlášených objednávek.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "jidelnaS5",
+      "title": "Kontakty a možnosti jídelny",
+      "group": "Veřejné informace",
+      "type": "Čtení",
+      "description": "Zobrazí kontakty a volby podporované jídelnou. Na S4 používá web s4Polozky.",
+      "versionHint": "S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "GET",
+          "result": "3002"
+        },
+        {
+          "version": "5.15",
+          "method": "GET",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "<číslo jídelny S5>",
+          "url": "<s5url>",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Objekt s KontaktNazevJidelny, KontaktAdresa, PovoleneJazyky, PovolitBurzu a CasAktualizace. Na demu S4 chyba 3002.",
+      "responseExample": {
+        "kind": "model",
+        "body": {
+          "KontaktNazevJidelny": "Školní jídelna",
+          "PovoleneJazyky": "CZ",
+          "PovolitBurzu": "0"
+        }
+      },
+      "notes": null
+    },
+    {
+      "path": "verzeS5",
+      "title": "Verze serveru jídelny",
+      "group": "Veřejné informace",
+      "type": "Čtení",
+      "description": "Načte podrobné verze aplikace a webových služeb. Pro čas aktualizace slouží getLastActualization.",
+      "versionHint": "S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "5.15",
+          "method": "POST",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "getLastActualization": "Načíst také čas poslední aktualizace."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "<číslo jídelny S5>",
+          "url": "<s5url>",
+          "lang": "CZ",
+          "ignoreCert": false,
+          "getLastActualization": true
+        }
+      },
+      "returns": "VerzeStravneJidelny, VerzeWS a CasAktualizace ve tvaru YYYYMMDDhhmmss. Verze služby se může lišit od verze jídelny.",
+      "responseExample": {
+        "kind": "model",
+        "body": {
+          "VerzeStravneJidelny": "Stravné 5.15H",
+          "VerzeWS": "5.16.2.1",
+          "CasAktualizace": "20261221170324"
+        }
+      },
+      "notes": null
+    },
+    {
+      "path": "contactMail",
+      "title": "Kontaktování jídelny",
+      "group": "Veřejné informace",
+      "type": "Zápis",
+      "description": "Kontaktní formulář odešle e-mail jídelně.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "jmenoUzivatel": "Jméno odesílatele.",
+        "zprava": "Obsah zprávy.",
+        "mailUzivatel": "Kontaktní e-mail.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "0000",
+          "jmenoUzivatel": "<jmenoUzivatel>",
+          "zprava": "<zprava>",
+          "mailUzivatel": "<mailUzivatel>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web kontroluje state. V chybě čte number a message. Rozlišuje mimo jiné 3015 a 98. Tvar úspěchu nezjištěn.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "login",
+      "title": "Přihlášení do jídelny",
+      "group": "Přihlášení a relace",
+      "type": "Relace",
+      "description": "Vytvoří relaci strávníka. Web si uchová SID, číslo jídelny a hodnotu s5url. Relace může obsahovat i cookies.",
+      "versionHint": "S4 / S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "POST",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "jmeno": "Přihlašovací jméno, u registrace křestní jméno.",
+        "heslo": "Heslo uživatele.",
+        "zustatPrihlasen": "Volba trvalejšího přihlášení.",
+        "environment": "Označení prostředí. Web používá W.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "0000",
+          "jmeno": "<jmeno>",
+          "heslo": "<heslo>",
+          "zustatPrihlasen": false,
+          "environment": "W",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Objekt se sid, s5url, cislo, uzivatel a příznaky relace. Na S4 může být s5url prázdný řetězec.",
+      "responseExample": {
+        "kind": "model",
+        "body": {
+          "sid": "<SID>",
+          "s5url": "",
+          "cislo": "0000",
+          "uzivatel": {
+            "verze": "4.51"
+          }
+        }
+      },
+      "notes": null
+    },
+    {
+      "path": "nactiVlastnostiPA",
+      "title": "Vlastnosti relace",
+      "group": "Přihlášení a relace",
+      "type": "Čtení / reset",
+      "description": "Obnoví informace o účtu. Volba resetTables může ovlivnit rozpracované objednávky. Čtení bylo ověřeno s false.",
+      "versionHint": "S4 / S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "GET",
+          "result": "OK"
+        },
+        {
+          "version": "5.15",
+          "method": "GET",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "getText": "Načíst také texty jídelny.",
+        "checkVersion": "Vyžádat kontrolu verze.",
+        "resetTables": "Požadavek na obnovení pracovních tabulek.",
+        "frontendFunction": "Operace, ze které web vyvolal požadavek.",
+        "vstupniZarizeni": "Identifikace klientské aplikace.",
+        "verzeS": "Verze uložená v relaci."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "cislo": "0000",
+          "ignoreCert": false,
+          "lang": "CZ",
+          "getText": true,
+          "checkVersion": true,
+          "resetTables": false,
+          "frontendFunction": "<frontendFunction>",
+          "vstupniZarizeni": "<vstupniZarizeni>",
+          "verzeS": "<verzeS>"
+        }
+      },
+      "returns": "Objekt s id, verze, verzeS, konto a nastavením účtu. Příznaky např. vydej a pocetJidel mohou být čísla nebo řetězce. S5 přidává další volby.",
+      "responseExample": {
+        "kind": "model",
+        "body": {
+          "verze": "5.15",
+          "vydej": "1",
+          "pocetJidel": "0",
+          "prodej": "0",
+          "hodnoceni": "0"
+        }
+      },
+      "notes": "Ověřeno pouze čtení bez resetu."
+    },
+    {
+      "path": "logOut",
+      "title": "Odhlášení z jídelny",
+      "group": "Přihlášení a relace",
+      "type": "Relace",
+      "description": "Ukončí aktivní relaci strávníka. Stejný SID přestane být použitelný i jinde.",
+      "versionHint": "S4 / S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "POST",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "0000",
+          "url": "<s5url>",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Na demu byla výsledkem logická hodnota. Neověřeno pro všechny verze.",
+      "responseExample": {
+        "kind": "model",
+        "body": true
+      },
+      "notes": null
+    },
+    {
+      "path": "bakalarLogin",
+      "title": "Přihlášení z Bakalářů",
+      "group": "Přihlášení a relace",
+      "type": "Relace",
+      "description": "Zpracuje existující relaci při přechodu ze školního systému.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "environment": "Označení prostředí. Web používá W.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "0000",
+          "environment": "W",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web ukládá vrácené vlastnosti uživatele a čte id. V případě chyby testuje state.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "emailLoginS5",
+      "title": "Přihlášení přes školní identitu",
+      "group": "Přihlášení a relace",
+      "type": "Relace",
+      "description": "Pokračování po ověření školní identity. Identita pochází z přihlašovacího toku.",
+      "versionHint": "S5",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "email": "E-mail účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "<číslo jídelny S5>",
+          "email": "<email>",
+          "url": "<s5url>",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Web čte sid, který použije pro navazující přihlášení. Při chybě očekává state.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "tradeAuthToken",
+      "title": "Výměna školní identity",
+      "group": "Přihlášení a relace",
+      "type": "Relace",
+      "description": "Součást přesměrování z poskytovatele identity. Používá údaje a adresu z nastavení konkrétní jídelny.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "data": "Data formuláře pro danou operaci."
+      },
+      "requestExamples": {
+        "example": {
+          "url": "<adresa poskytovatele>",
+          "data": "<data>"
+        }
+      },
+      "returns": "Předává hodnotu pro následné emailLoginS5. Přesný formát úspěchu není ověřený.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "resetMail",
+      "title": "Obnova přístupu do jídelny",
+      "group": "Přihlášení a relace",
+      "type": "Zápis",
+      "description": "Vyžádá e-mail pro obnovu přístupu strávníka.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "jmeno": "Přihlašovací jméno, u registrace křestní jméno.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "0000",
+          "jmeno": "<jmeno>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web kontroluje state a případně zobrazí chybu. Úspěšnou odpověď dále nerozebírá.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "potvrzeni",
+      "title": "Dokončení obnovy hesla",
+      "group": "Přihlášení a relace",
+      "type": "Zápis",
+      "description": "Potvrdí obnovu účtu jídelny z odkazu doručeného uživateli.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "token": "Jednorázový údaj potvrzovacího odkazu.",
+        "password": "Heslo podle příslušného formuláře.",
+        "num": "Číslo jídelny z odkazu.",
+        "user": "Uživatelské jméno z odkazu.",
+        "date": "Datum z potvrzovacího odkazu.",
+        "platnost": "Údaj o platnosti odkazu.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "token": "<token>",
+          "password": "<password>",
+          "num": "<num>",
+          "user": "<user>",
+          "date": "<date>",
+          "platnost": "<platnost>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web vyhodnocuje state. Úspěšnou datovou strukturu nelze určit.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "objednavky",
+      "title": "Jídelníček strávníka",
+      "group": "Objednávky a výdej",
+      "type": "Čtení",
+      "description": "Vrací přihlášenou nabídku včetně počtů porcí. První tabulka nemusí být dnešek. Kontroluj datum řádku.",
+      "versionHint": "S4 / S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "GET",
+          "result": "OK"
+        },
+        {
+          "version": "5.15",
+          "method": "GET",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "s5url": "Směrovací hodnota jídelny z přihlášení nebo s4Polozky.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "konto": "Volba konta, v požadavku webu 0.",
+        "podminka": "Podmínka výběru. Web posílá prázdný text.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "0000",
+          "sid": "<SID>",
+          "s5url": "<s5url>",
+          "lang": "CZ",
+          "konto": 0,
+          "podminka": "",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Objekt s poli table0, table1 a dalšími. Řádky obsahují datum, druh, nazev, cena, pocet. S4 používá omezeni. S5 přidává veta, cisloJidelnicku, omezeniObj a někdy burza.",
+      "responseExample": {
+        "kind": "model",
+        "body": {
+          "table0": [
+            {
+              "datum": "21.12.2026",
+              "druh": "OB",
+              "veta": "42",
+              "pocet": 1,
+              "burza": {
+                "nabidka": "0",
+                "poptavka": "0",
+                "zmena": "0",
+                "ostatni": "0"
+              }
+            }
+          ]
+        }
+      },
+      "notes": "Burza nemá v prohlédnutém webu vlastní čtecí cestu. Pole burza obsahuje nabidka, poptavka, zmena a ostatni. I při vypnuté burze se objevují nulové hodnoty. Web kontroluje také termíny a omezeniObj.bur."
+    },
+    {
+      "path": "orderModalDetails",
+      "title": "Detail jídla",
+      "group": "Objednávky a výdej",
+      "type": "Čtení",
+      "description": "Načítá údaje k vybranému jídlu. Datum z nabídky web převádí na YYYY-MM-DD. Hodnocení a gramáže jsou nezávislé.",
+      "versionHint": "S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "5.15",
+          "method": "GET",
+          "result": "část"
+        }
+      ],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "veta": "Identifikátor řádku objednávky.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "cisloJidelnicku": "Číslo jídelníčku z daného řádku.",
+        "datum": "Datum nebo interval dle konkrétní operace.",
+        "druh": "Druh jídla z řádku nabídky.",
+        "fetchGramaze": "Požadovat data o gramáži.",
+        "fetchHodnoceni": "Požadovat hodnocení, pokud je dostupné."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "cislo": "<číslo jídelny S5>",
+          "veta": "42",
+          "ignoreCert": false,
+          "lang": "CZ",
+          "cisloJidelnicku": "1",
+          "datum": "2026-12-21",
+          "druh": "OB",
+          "fetchGramaze": true,
+          "fetchHodnoceni": false
+        }
+      },
+      "returns": "Objekt s gramaze a hodnoceni. Část může být null nebo obsahovat vlastní state, number a message i při HTTP 200. V gramaze jsou např. HmotnostiJSON a NHJSON.",
+      "responseExample": {
+        "kind": "model",
+        "body": {
+          "gramaze": {
+            "Veta": "42",
+            "HmotnostiJSON": ""
+          },
+          "hodnoceni": null
+        }
+      },
+      "notes": "Na S5 jsme při požadavku na hodnocení dostali dílčí chybu. Při fetchHodnoceni nastaveném na false vrátil server gramáže a hodnoceni rovno null."
+    },
+    {
+      "path": "pridejJidloS5",
+      "title": "Změna počtu porcí",
+      "group": "Objednávky a výdej",
+      "type": "Zápis",
+      "description": "Připraví změnu pro položku veta. Web stejnou cestou zpracovává burzu. Výsledek závisí na termínech, příznacích a omezeních daného jídla.",
+      "versionHint": "S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "veta": "Identifikátor řádku objednávky.",
+        "pocet": "Cílový počet porcí. Nula obvykle znamená odhlášení.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "<číslo jídelny S5>",
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "veta": "42",
+          "pocet": "<pocet>",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Web používá odpověď pro aktualizaci nabídky a konta. Při chybě čte state, number a message. Změnu následně ukládá saveOrders.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "objednejDenS5",
+      "title": "Změna celého dne",
+      "group": "Objednávky a výdej",
+      "type": "Zápis",
+      "description": "Připraví změnu počtu porcí na vybraný den. Web předává datum jako YYYY-MM-DD.",
+      "versionHint": "S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "datum": "Datum nebo interval dle konkrétní operace.",
+        "pocet": "Cílový počet porcí. Nula obvykle znamená odhlášení.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "<číslo jídelny S5>",
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "datum": "2026-12-21",
+          "pocet": "<pocet>",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Výsledek změny a údaje pro aktualizaci konta nebo chyba. Pro uložení web používá saveOrders.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "saveOrders",
+      "title": "Uložení objednávek",
+      "group": "Objednávky a výdej",
+      "type": "Zápis",
+      "description": "Skutečně uloží objednávky. Na S4 posílá web escapované XML VFPData s datum, druh a pocet. Na S5 posílá xml rovno null po předchozích změnách.",
+      "versionHint": "S4 / S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "xml": "XML jako řetězec, pro potvrzení rozpracovaných objednávek S5 null.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "S5": {
+          "cislo": "<číslo jídelny S5>",
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "xml": null,
+          "lang": "CZ",
+          "ignoreCert": false
+        },
+        "S4": {
+          "cislo": "0000",
+          "sid": "<SID>",
+          "url": "",
+          "xml": "<escapované XML VFPData>",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Web rozlišuje chybu, hodnotu false a úspěch. Na S5 dále pracuje s polem produkty a hodnotou konto. Uložení dávky pro S4 nebylo živě ověřeno.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "zmenDietu",
+      "title": "Změna diety",
+      "group": "Objednávky a výdej",
+      "type": "Zápis",
+      "description": "Vybere dietu pro položku veta. Povolené hodnoty závisejí na nabídce.",
+      "versionHint": "S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "veta": "Identifikátor řádku objednávky.",
+        "dieta": "Identifikátor diety.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "<číslo jídelny S5>",
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "veta": "42",
+          "dieta": "<dieta>",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Web zpracovává výsledek společně se změnami objednávek. Přesný seznam vracených polí není ověřen.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "zmenVydejniMisto",
+      "title": "Změna výdejního místa",
+      "group": "Objednávky a výdej",
+      "type": "Zápis",
+      "description": "Nastaví místo výdeje pro konkrétní položku jídelníčku.",
+      "versionHint": "S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "veta": "Identifikátor řádku objednávky.",
+        "vydejniMisto": "Identifikátor výdejního místa.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "<číslo jídelny S5>",
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "veta": "42",
+          "vydejniMisto": "<vydejniMisto>",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Web zpracovává výsledek jako změnu objednávek. Přesný seznam vracených polí není ověřen.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "resetTabulekS5",
+      "title": "Obnova tabulek",
+      "group": "Objednávky a výdej",
+      "type": "Zápis",
+      "description": "Web používá při změně jazyka na některých obrazovkách. Od 5.14 může přidat vstupniZarizeni. Účinek na změny nebyl ověřen.",
+      "versionHint": "S5",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "vstupniZarizeni": "Identifikace klientské aplikace."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "<číslo jídelny S5>",
+          "url": "<s5url>",
+          "lang": "CZ",
+          "ignoreCert": false,
+          "vstupniZarizeni": "<vstupniZarizeni>"
+        }
+      },
+      "returns": "Web kontroluje state, number a message. Přesný tvar úspěchu neznáme.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "zapisHodnoceniJidel",
+      "title": "Odeslání hodnocení",
+      "group": "Objednávky a výdej",
+      "type": "Zápis",
+      "description": "Odesílá XML HodnoceniJidel s údaji o konkrétním jídle a hodnocením. Dostupnost závisí na účtu a dni.",
+      "versionHint": "S5",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "xmlHodnoceni": "XML hodnocení daného jídla.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "<číslo jídelny S5>",
+          "url": "<s5url>",
+          "sid": "<SID>",
+          "xmlHodnoceni": "<xmlHodnoceni>",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Web kontroluje state. Po úspěchu aktualizuje lokální počet hvězdiček. Formát úspěšné odpovědi nezjištěn.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "poctyJidel",
+      "title": "Počty jídel za den",
+      "group": "Objednávky a výdej",
+      "type": "Čtení",
+      "description": "Denní přehled pro datum YYYY-MM-DD s funkcí D. Web přístup řídí příznakem pocetJidel.",
+      "versionHint": "S5 pozorováno",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "POST",
+          "result": "3002"
+        },
+        {
+          "version": "5.15",
+          "method": "POST",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "funkce": "Volba funkce nebo název operace.",
+        "datum": "Datum nebo interval dle konkrétní operace.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "<číslo jídelny S5>",
+          "url": "<s5url>",
+          "sid": "<SID>",
+          "funkce": "D",
+          "datum": "2026-12-21",
+          "ignoreCert": false,
+          "lang": "CZ"
+        }
+      },
+      "returns": "Pole skupin, každá může obsahovat Porce s atributy pod klíčem $. Počet skupin není počet porcí. Na demu S4 chyba 3002.",
+      "responseExample": {
+        "kind": "model",
+        "body": [
+          {
+            "Porce": [
+              {
+                "$": {
+                  "Druh": "OB",
+                  "CisloJidelnicku": "1"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "notes": null
+    },
+    {
+      "path": "vydej",
+      "title": "Vydaná jídla",
+      "group": "Objednávky a výdej",
+      "type": "Čtení",
+      "description": "Přehled vydaných jídel. Web kontroluje příznak vydej.",
+      "versionHint": "S4 / S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "GET",
+          "result": "OK"
+        },
+        {
+          "version": "5.15",
+          "method": "GET",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "s5url": "Směrovací hodnota jídelny z přihlášení nebo s4Polozky.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "0000",
+          "s5url": "<s5url>",
+          "sid": "<SID>",
+          "ignoreCert": false,
+          "lang": "CZ"
+        }
+      },
+      "returns": "Na testované S5 pole řádků s datum, cas, nazev, druh, pocet a vydano. Na S4 s vypnutým výdejem prázdný objekt.",
+      "responseExample": {
+        "kind": "model",
+        "body": [
+          {
+            "datum": "21.12.2026",
+            "nazev": "Oběd",
+            "pocet": "1",
+            "vydano": 1
+          }
+        ]
+      },
+      "notes": null
+    },
+    {
+      "path": "platby",
+      "title": "Pohyby na kontě",
+      "group": "Konto a platby",
+      "type": "Čtení",
+      "description": "Podklady pro obrazovku konta. Výsledný typ se mezi hlavními verzemi liší.",
+      "versionHint": "S4 / S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "GET",
+          "result": "OK"
+        },
+        {
+          "version": "5.15",
+          "method": "GET",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "cislo": "0000",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "S4 vrátila pole. Web v jednotlivých položkách čte datum a popis. S5 vrací objekt s KontoAktualni a KontoBudouci.",
+      "responseExample": {
+        "kind": "model",
+        "body": {
+          "KontoAktualni": [
+            {
+              "$": {
+                "Konto": "120.00"
+              }
+            }
+          ],
+          "KontoBudouci": []
+        }
+      },
+      "notes": null
+    },
+    {
+      "path": "historieKlienta",
+      "title": "Měsíční historie",
+      "group": "Konto a platby",
+      "type": "Čtení",
+      "description": "Pro vybraný měsíc se posílá datum jeho prvního dne ve formátu YYYY-MM-DD.",
+      "versionHint": "S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "GET",
+          "result": "3002"
+        },
+        {
+          "version": "5.15",
+          "method": "GET",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "datum": "Datum nebo interval dle konkrétní operace.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "cislo": "<číslo jídelny S5>",
+          "datum": "2026-12-01",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Objekt HistorieKlienta obsahuje Nastaveni, SeznamKont a Konta. Jednotlivé položky Konta[].Konto[] obsahují Stav, Predpisy, Platby a Objednavky. Na demu S4 chyba 3002.",
+      "responseExample": {
+        "kind": "model",
+        "body": {
+          "HistorieKlienta": {
+            "Nastaveni": [],
+            "SeznamKont": [],
+            "Konta": [
+              {
+                "Konto": [
+                  {
+                    "Stav": [],
+                    "Predpisy": [],
+                    "Platby": [],
+                    "Objednavky": []
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      "notes": null
+    },
+    {
+      "path": "prodej",
+      "title": "Nákupy strávníka",
+      "group": "Konto a platby",
+      "type": "Čtení",
+      "description": "Historie prodejů. Navigace webu zohledňuje příznak prodej. Jeho hodnota sama nedokládá podporu serveru.",
+      "versionHint": "S5 pozorováno",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "POST",
+          "result": "3002"
+        },
+        {
+          "version": "5.15",
+          "method": "POST",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "s5url": "Směrovací hodnota jídelny z přihlášení nebo s4Polozky.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "<číslo jídelny S5>",
+          "s5url": "<s5url>",
+          "sid": "<SID>",
+          "ignoreCert": false,
+          "lang": "CZ"
+        }
+      },
+      "returns": "Na S5 pole se záznamy datum, cas, nazev, cena, pocet a prodej. Na demu S4 chyba 3002.",
+      "responseExample": {
+        "kind": "model",
+        "body": [
+          {
+            "datum": "21.12.2026",
+            "nazev": "Svačina",
+            "pocet": 1
+          }
+        ]
+      },
+      "notes": null
+    },
+    {
+      "path": "qr",
+      "title": "Podklady pro QR platbu",
+      "group": "Konto a platby",
+      "type": "Čtení",
+      "description": "Načte platební údaje pro konto. Samotné volání neodesílá peníze. Výsledek závisí na nastavení výpočtu částky.",
+      "versionHint": "S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "POST",
+          "result": "3002"
+        },
+        {
+          "version": "5.15",
+          "method": "POST",
+          "result": "35"
+        }
+      ],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "cislo": "<číslo jídelny S5>",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Web očekává info.CisloUctu, info.VS, info.SS, info.Castka a qr. Úspěch jsme nezachytili. Opakovaně potvrzeno HTTP 555, number 35, backend.WSOQRPlatbaResult 35 a backend.QR null. Na S4 chyba 3002.",
+      "responseExample": {
+        "kind": "error",
+        "httpStatus": 555,
+        "body": {
+          "state": "error",
+          "number": 35,
+          "message": "Jídelna má nastaven způsob určení částky pro QR z výpočtu, který se neprovádí.",
+          "backend": {
+            "WSOQRPlatbaResult": 35,
+            "QR": null
+          }
+        }
+      },
+      "notes": "Kód 35 zde popisuje nedostupný výpočet částky. Bezprostředně před požadavkem se podařilo ověřit účet. Kód sám o sobě neprokazuje chybu přihlášení."
+    },
+    {
+      "path": "messagesGetList",
+      "title": "Seznam zpráv",
+      "group": "Zprávy a docházka",
+      "type": "Čtení",
+      "description": "Načte zprávy vybraného účtu. Web používá identifikaci osobního účtu nebo účtu jídelny.",
+      "versionHint": "S4 / S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "GET",
+          "result": "OK"
+        },
+        {
+          "version": "5.15",
+          "method": "GET",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "idO": "Identifikátor osobního účtu.",
+        "idJ": "Jídelna účtu strávníka.",
+        "idU": "Uživatel účtu jídelny.",
+        "typZpravy": "Filtr druhů zpráv."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "",
+          "idO": "",
+          "idJ": "0000",
+          "idU": "<idU>",
+          "typZpravy": ""
+        }
+      },
+      "returns": "Při úspěchu state a values.Zprava. U obou účtů prázdné pole. Web u zpráv používá IDZpravy, Nadpis, DatumCas, TypZpravy a StavZpravy.",
+      "responseExample": {
+        "kind": "model",
+        "body": {
+          "state": "success",
+          "values": {
+            "Zprava": []
+          }
+        }
+      },
+      "notes": null
+    },
+    {
+      "path": "messagesGetAmount",
+      "title": "Nepřečtené zprávy",
+      "group": "Zprávy a docházka",
+      "type": "Čtení",
+      "description": "Počty zpráv pro stejný účet jako u seznamu zpráv.",
+      "versionHint": "S4 / S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "POST",
+          "result": "OK"
+        },
+        {
+          "version": "5.15",
+          "method": "POST",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "idO": "Identifikátor osobního účtu.",
+        "idJ": "Jídelna účtu strávníka.",
+        "idU": "Uživatel účtu jídelny."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "",
+          "idO": "",
+          "idJ": "0000",
+          "idU": "<idU>"
+        }
+      },
+      "returns": "Objekt se state a values. Web čte JidelnaNeprectene a MarketingNeprectene.",
+      "responseExample": {
+        "kind": "model",
+        "body": {
+          "state": "success",
+          "values": {
+            "JidelnaNeprectene": 0,
+            "MarketingNeprectene": 0
+          }
+        }
+      },
+      "notes": null
+    },
+    {
+      "path": "messagesGetDetail",
+      "title": "Obsah zprávy",
+      "group": "Zprávy a docházka",
+      "type": "Čtení",
+      "description": "Web používá IDZpravy z vlastního seznamu jako idZ. Označení za přečtenou volá samostatně.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "idZ": "IDZpravy ze seznamu zpráv."
+      },
+      "requestExamples": {
+        "example": {
+          "idZ": "<idZ>"
+        }
+      },
+      "returns": "Při úspěchu web čte HTML z values.Text a před zobrazením je čistí. Chyběl účet se zprávou pro ověření.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "messagesSetRead",
+      "title": "Označení za přečtené",
+      "group": "Zprávy a docházka",
+      "type": "Zápis",
+      "description": "Mění stav vybraných vlastních zpráv. Web posílá pole zpravy s IDZpravy a StavZpravy.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "idO": "Identifikátor osobního účtu.",
+        "idJ": "Jídelna účtu strávníka.",
+        "idU": "Uživatel účtu jídelny.",
+        "zpravy": "Seznam změn zpráv, v nastavení S4 volby odběru."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "",
+          "idO": "",
+          "idJ": "0000",
+          "idU": "<idU>",
+          "zpravy": [
+            {
+              "IDZpravy": "<ID>",
+              "StavZpravy": "Přečteno"
+            }
+          ]
+        }
+      },
+      "returns": "Web ověřuje state rovno success. Poté aktualizuje lokální počítadlo.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "potvrdUpozorneni",
+      "title": "Potvrzení upozornění",
+      "group": "Zprávy a docházka",
+      "type": "Zápis",
+      "description": "Potvrzuje oznámení z pole zprava ve vlastnostech účtu. Jde o jinou operaci než označení zprávy za přečtenou.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "0000",
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "ignoreCert": false,
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web ověřuje state a při chybě čte number a message. Potvrzení nebylo na účtu dostupné.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "attendance",
+      "title": "Docházka",
+      "group": "Zprávy a docházka",
+      "type": "Čtení",
+      "description": "Propojení s Bakaláři. Web předává bakalarId jako id a časový rozsah dateFrom až dateTo.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "dateFrom": "Začátek období.",
+        "dateTo": "Konec období.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "id": "<bakalarId>",
+          "cislo": "0000",
+          "dateFrom": "2026-12-01",
+          "dateTo": "2026-12-21",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web očekává pole s datetime a authentdevice. Oběma ověřovaným účtům chybělo propojení.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "userInfo",
+      "title": "Nastavení strávníka",
+      "group": "Nastavení a přihlášky",
+      "type": "Čtení",
+      "description": "Načte formulář pro úpravu účtu jídelny.",
+      "versionHint": "S4 / S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "GET",
+          "result": "OK"
+        },
+        {
+          "version": "5.15",
+          "method": "GET",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "s5url": "Směrovací hodnota jídelny z přihlášení nebo s4Polozky.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "s5url": "<s5url>",
+          "cislo": "0000",
+          "ignoreCert": false,
+          "lang": "CZ"
+        }
+      },
+      "returns": "Objekt s nastavením. Web používá rest, na S4 jako objekt, na S5 jako pole položek s atributy $ a doplňující header.",
+      "responseExample": {
+        "kind": "model",
+        "body": {
+          "header": {
+            "Verze": "5.15"
+          },
+          "rest": []
+        }
+      },
+      "notes": null
+    },
+    {
+      "path": "ulozNastaveniKlienta",
+      "title": "Uložení nastavení strávníka",
+      "group": "Nastavení a přihlášky",
+      "type": "Zápis",
+      "description": "S4 předává samostatná pole pro heslo, e-mail a zprávy. S5 používá XML NastaveniKlienta typu O. Jde o odlišné varianty požadavku.",
+      "versionHint": "S4 / S5",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "password": "Heslo podle příslušného formuláře.",
+        "email": "E-mail účtu.",
+        "zpravy": "Seznam změn zpráv, v nastavení S4 volby odběru.",
+        "xml": "XML jako řetězec, pro potvrzení rozpracovaných objednávek S5 null.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "S5": {
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "cislo": "<číslo jídelny S5>",
+          "lang": "CZ",
+          "xml": "<xml>",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Web kontroluje state a zpracovává chybu. Tvar úspěchu nebyl ověřen.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "zmenJazyk",
+      "title": "Změna jazyka účtu",
+      "group": "Nastavení a přihlášky",
+      "type": "Zápis",
+      "description": "Frontend kontroluje verzi nejméně 5.13 a neprázdné s5url. Podporované jazyky se mohou lišit podle jídelny.",
+      "versionHint": "S5 od 5.13",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "<číslo jídelny S5>",
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Web kontroluje chybový stav. Úspěch může doprovázet obnova tabulek samostatným voláním.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "nactiZapisovyListek",
+      "title": "Zápisový lístek",
+      "group": "Nastavení a přihlášky",
+      "type": "Čtení",
+      "description": "Načte formulář přihlášky dostupný vybraným uživatelům.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "0000",
+          "url": "<s5url>",
+          "sid": "<SID>",
+          "ignoreCert": false,
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web používá nastavení a atributy formuláře, například EvCislo a Verze. Úplný formát není ověřen.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "newUserSettings",
+      "title": "Formulář nové registrace",
+      "group": "Nastavení a přihlášky",
+      "type": "Čtení",
+      "description": "Načte konfiguraci registračního formuláře pro danou jídelnu.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "0000",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web očekává pole. První prvek obsahuje NastaveniKlienta.Nastaveni a druhý doplňující údaje o jídelně.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "zapisNastaveniS5",
+      "title": "Odeslání přihlášky",
+      "group": "Nastavení a přihlášky",
+      "type": "Zápis",
+      "description": "Odešle XML formulář. Typ A se používá pro zápisový lístek, N pro novou registraci.",
+      "versionHint": "S5",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "typNastaveni": "Typ formuláře.",
+        "xml": "XML jako řetězec, pro potvrzení rozpracovaných objednávek S5 null.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "verze": "Verze systému jídelny."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "cislo": "<číslo jídelny S5>",
+          "typNastaveni": "<typNastaveni>",
+          "xml": "<xml>",
+          "lang": "CZ",
+          "ignoreCert": false,
+          "verze": "<verze>"
+        }
+      },
+      "returns": "Web kontroluje state. U kódu 35 dále zpracovává validační zprávy, takže kód není výhradní pro QR.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "editaceJidelnicku",
+      "title": "Podklady pro editaci",
+      "group": "Nastavení a přihlášky",
+      "type": "Čtení",
+      "description": "Načte data pro editora jídelníčku, pokud má účet příslušnou roli.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "0000",
+          "url": "<s5url>",
+          "sid": "<SID>",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Web pracuje s řádky jídelníčku pro úpravy. Úplný formát není ověřen.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "ulozEditaciJidelnicku",
+      "title": "Uložení editace",
+      "group": "Nastavení a přihlášky",
+      "type": "Zápis",
+      "description": "Odesílá upravená data jídelníčku jako XML Jidelnicky. Funkce je určena editorům.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "xml": "XML jako řetězec, pro potvrzení rozpracovaných objednávek S5 null.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "url": "<s5url>",
+          "cislo": "0000",
+          "xml": "<xml>",
+          "lang": "CZ",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Web kontroluje state, při chybě number a message. Obsah úspěšné odpovědi nezjištěn.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "loginPA",
+      "title": "Přihlášení osobního účtu",
+      "group": "Osobní účet (PA)",
+      "type": "Relace",
+      "description": "Vytvoří relaci osobního účtu. Její SID se liší od relace konkrétní jídelny.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "email": "E-mail účtu.",
+        "heslo": "Heslo uživatele.",
+        "zustatPrihlasen": "Volba trvalejšího přihlášení.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "email": "<email>",
+          "heslo": "<heslo>",
+          "zustatPrihlasen": false,
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web čte SID s velkými písmeny a poté načítá jidelnyPA.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "logOutPA",
+      "title": "Odhlášení osobního účtu",
+      "group": "Osobní účet (PA)",
+      "type": "Relace",
+      "description": "Ukončuje relaci osobního účtu používaného pro více jídelen.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web návratové tělo nevyužívá. Přesný formát neověřen.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "jidelnyPA",
+      "title": "Připojené jídelny",
+      "group": "Osobní účet (PA)",
+      "type": "Čtení",
+      "description": "Seznam účtů jídelen připojených k osobnímu účtu.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "getBeta": "Volba načtení údajů o testovacím režimu."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "lang": "CZ",
+          "getBeta": true
+        }
+      },
+      "returns": "Objekt s jidelny, default a betatest. V položkách web používá IDJidelny, IDUcetJidelny a PopisUctuJidelny.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "canteenLoginPA",
+      "title": "Přepnutí do jídelny",
+      "group": "Osobní účet (PA)",
+      "type": "Relace",
+      "description": "Otevře relaci vybraného připojeného účtu jídelny.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
+        "environment": "Označení prostředí. Web používá W.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "0000",
+          "id": "<id>",
+          "environment": "W",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web používá přímo výsledek jako SID pro nactiVlastnostiPA. Při chybě kontroluje state.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "overeniJidelnyPA",
+      "title": "Ověření připojené jídelny",
+      "group": "Osobní účet (PA)",
+      "type": "Zápis",
+      "description": "Ověřuje přístup k vybrané jídelně v rámci osobního účtu.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
+        "heslo": "Heslo uživatele.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "0000",
+          "id": "<id>",
+          "heslo": "<heslo>",
+          "ignoreCert": false,
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web kontroluje state, number a message. Při úspěchu může přejít na vybranou jídelnu.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "addCanteenPA",
+      "title": "Přidání jídelny",
+      "group": "Osobní účet (PA)",
+      "type": "Zápis",
+      "description": "Připojí účet jídelny k osobnímu účtu.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "jmeno": "Přihlašovací jméno, u registrace křestní jméno.",
+        "heslo": "Heslo uživatele.",
+        "popis": "Popis připojené jídelny.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "0000",
+          "jmeno": "<jmeno>",
+          "heslo": "<heslo>",
+          "popis": "<popis>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Při chybě state, number a message. Web po úspěchu rozšíří místní seznam jídelen.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "changeCanteenNamePA",
+      "title": "Přejmenování jídelny",
+      "group": "Osobní účet (PA)",
+      "type": "Zápis",
+      "description": "Změní uživatelský popis připojeného účtu.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
+        "nazev": "Nové pojmenování.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "0000",
+          "id": "<id>",
+          "nazev": "<nazev>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web kontroluje chybu a aktualizuje místní popis. Přesný formát úspěchu nezjištěn.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "removeCanteenPA",
+      "title": "Odpojení jídelny",
+      "group": "Osobní účet (PA)",
+      "type": "Zápis",
+      "description": "Odpojí vybraný účet jídelny od osobního účtu.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "0000",
+          "id": "<id>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web vyhodnocuje chybu a aktualizuje místní seznam účtů. Tvar úspěchu nezjištěn.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "userInfoPA",
+      "title": "Profil osobního účtu",
+      "group": "Osobní účet (PA)",
+      "type": "Čtení",
+      "description": "Čte vlastní profil a nastavení výchozí jídelny.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web používá profilová pole jako Jmeno a Email. Úplná struktura neověřena.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "saveUserInfoPA",
+      "title": "Uložení profilu",
+      "group": "Osobní účet (PA)",
+      "type": "Zápis",
+      "description": "Uloží profil nebo výchozí účet jídelny. Volba jídelny používá IDJidelny a IDUcetJidelny v data.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "data": "Data formuláře pro danou operaci.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "data": "<data>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web kontroluje state a případně number a message. Tvar úspěchu nezjištěn.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "registerPA",
+      "title": "Registrace osobního účtu",
+      "group": "Osobní účet (PA)",
+      "type": "Zápis",
+      "description": "Odesílá registrační formulář. Může vyžadovat následnou aktivaci e-mailem.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "email": "E-mail účtu.",
+        "heslo": "Heslo uživatele.",
+        "jmeno": "Přihlašovací jméno, u registrace křestní jméno.",
+        "prijmeni": "Příjmení.",
+        "stat": "Stát.",
+        "datumTcas": "Datum a čas formuláře.",
+        "pohlavi": "Volba ve formuláři.",
+        "narozeni": "Datum narození.",
+        "mesto": "Město.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "email": "<email>",
+          "heslo": "<heslo>",
+          "jmeno": "<jmeno>",
+          "prijmeni": "<prijmeni>",
+          "stat": "<stat>",
+          "datumTcas": "<datumTcas>",
+          "pohlavi": "<pohlavi>",
+          "narozeni": "<narozeni>",
+          "mesto": "<mesto>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web kontroluje state. Úspěšnou odpověď dále nerozebírá.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "aktivacePA",
+      "title": "Aktivace účtu",
+      "group": "Osobní účet (PA)",
+      "type": "Zápis",
+      "description": "Potvrdí registraci přes aktivační odkaz.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "token": "Jednorázový údaj potvrzovacího odkazu.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "token": "<token>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web zjišťuje, zda state označuje chybu. Jinak zobrazí dokončení aktivace.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "resetPA",
+      "title": "Zahájení obnovy účtu",
+      "group": "Osobní účet (PA)",
+      "type": "Zápis",
+      "description": "Vyžádá obnovu přístupu k osobnímu účtu e-mailem.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "email": "E-mail účtu.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "email": "<email>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web kontroluje výsledek a chybu. Přesný formát úspěchu nezjištěn.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "potvrzeniPA",
+      "title": "Potvrzení obnovy účtu",
+      "group": "Osobní účet (PA)",
+      "type": "Zápis",
+      "description": "Uloží heslo z potvrzovacího formuláře osobního účtu.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "token": "Jednorázový údaj potvrzovacího odkazu.",
+        "password": "Heslo podle příslušného formuláře.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "token": "<token>",
+          "password": "<password>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web kontroluje state, jinak zobrazí dokončení obnovy.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "changePasswordPA",
+      "title": "Změna hesla",
+      "group": "Osobní účet (PA)",
+      "type": "Zápis",
+      "description": "Změní heslo přihlášeného uživatele osobního účtu.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "stareHeslo": "Původní heslo.",
+        "noveHeslo": "Nové heslo.",
+        "noveHeslo2": "Potvrzení nového hesla.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "stareHeslo": "<stareHeslo>",
+          "noveHeslo": "<noveHeslo>",
+          "noveHeslo2": "<noveHeslo2>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web kontroluje state a případnou chybovou zprávu. Úspěšné tělo neověřeno.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "deleteAccountPA",
+      "title": "Zrušení osobního účtu",
+      "group": "Osobní účet (PA)",
+      "type": "Zápis",
+      "description": "Požadavek na odstranění osobního účtu. Jde o destruktivní operaci.",
+      "versionHint": "PA",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "lang": "CZ"
+        }
+      },
+      "returns": "Web kontroluje chybu. Přesný obsah úspěšné odpovědi a následný stav jsme netestovali.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "patronPrihlas",
+      "title": "Otevření režimu Patron",
+      "group": "Patron",
+      "type": "Relace",
+      "description": "Načte kontext pro oprávněného zástupce a zastupované strávníky.",
+      "versionHint": "Patron",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "resetTables": "Požadavek na obnovení pracovních tabulek."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "0000",
+          "id": "<id>",
+          "url": "<s5url>",
+          "lang": "CZ",
+          "ignoreCert": false,
+          "resetTables": false
+        }
+      },
+      "returns": "Web čte patron, patron.ID, ObjDatumOd, ObjDatumDo a pole zastupuje.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "patronObjednavky",
+      "title": "Přehled zastupovaných osob",
+      "group": "Patron",
+      "type": "Čtení",
+      "description": "Načte objednávky pro datum nebo více dnů. Web filtruje podle tříd a kategorií.",
+      "versionHint": "Patron",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "datum": "Datum nebo interval dle konkrétní operace.",
+        "tridy": "Filtr tříd.",
+        "kategorie": "Filtr kategorií.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "0000",
+          "url": "<s5url>",
+          "lang": "CZ",
+          "datum": "2026-12-21",
+          "tridy": "<tridy>",
+          "kategorie": "<kategorie>",
+          "ignoreCert": false
+        }
+      },
+      "returns": "Web pracuje se skupinami položek podle evidenčních čísel. Úplná struktura neověřena.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "patronObjednej",
+      "title": "Hromadná změna",
+      "group": "Patron",
+      "type": "Zápis",
+      "description": "Připraví změny pro vybrané období a skupinu. Filtry zahrnují třídu, kategorii, vývoz a zařízení.",
+      "versionHint": "Patron",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
+        "evCislo": "Evidenční číslo dle dané operace.",
+        "datum": "Datum nebo interval dle konkrétní operace.",
+        "pocet": "Cílový počet porcí. Nula obvykle znamená odhlášení.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "tridy": "Filtr tříd.",
+        "kategorie": "Filtr kategorií.",
+        "vyvoz": "Filtr vývozních linek.",
+        "zarizeni": "Filtr zařízení."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "0000",
+          "id": "<id>",
+          "evCislo": 0,
+          "datum": "2026-12-21",
+          "pocet": "<pocet>",
+          "url": "<s5url>",
+          "lang": "CZ",
+          "ignoreCert": false,
+          "tridy": "<tridy>",
+          "kategorie": "<kategorie>",
+          "vyvoz": "<vyvoz>",
+          "zarizeni": "<zarizeni>"
+        }
+      },
+      "returns": "Web zpracovává values s upravenými řádky a případné message. Při chybě čte state a number.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "patronObjednejDruh",
+      "title": "Změna vybraného druhu",
+      "group": "Patron",
+      "type": "Zápis",
+      "description": "Mění druh jídla pro zastupované strávníky a zohledňuje skupinové filtry.",
+      "versionHint": "Patron",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
+        "veta": "Identifikátor řádku objednávky.",
+        "hromadne": "Volba hromadné změny.",
+        "pocet": "Cílový počet porcí. Nula obvykle znamená odhlášení.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "tridy": "Filtr tříd.",
+        "kategorie": "Filtr kategorií.",
+        "vyvoz": "Filtr vývozních linek.",
+        "zarizeni": "Filtr zařízení."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "0000",
+          "id": "<id>",
+          "veta": "42",
+          "hromadne": "<hromadne>",
+          "pocet": "<pocet>",
+          "url": "<s5url>",
+          "lang": "CZ",
+          "ignoreCert": false,
+          "tridy": "<tridy>",
+          "kategorie": "<kategorie>",
+          "vyvoz": "<vyvoz>",
+          "zarizeni": "<zarizeni>"
+        }
+      },
+      "returns": "Web aktualizuje data podle values a zobrazuje případné message.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "patronUlozObjednavky",
+      "title": "Uložení změn zástupce",
+      "group": "Patron",
+      "type": "Zápis",
+      "description": "Potvrdí rozpracované objednávky v režimu Patron.",
+      "versionHint": "Patron",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "resetTables": "Požadavek na obnovení pracovních tabulek."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "0000",
+          "url": "<s5url>",
+          "id": "<id>",
+          "lang": "CZ",
+          "ignoreCert": false,
+          "resetTables": false
+        }
+      },
+      "returns": "Web kontroluje state. Po úspěchu přepíše místní kopii objednávek.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "patronResetTabulek",
+      "title": "Obnovení tabulek zástupce",
+      "group": "Patron",
+      "type": "Zápis",
+      "description": "Obnova pracovních tabulek v režimu Patron. Může zahodit neuložené změny.",
+      "versionHint": "Patron",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "resetTables": "Požadavek na obnovení pracovních tabulek."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "0000",
+          "url": "<s5url>",
+          "id": "<id>",
+          "lang": "CZ",
+          "ignoreCert": false,
+          "resetTables": false
+        }
+      },
+      "returns": "Web kontroluje state, number a message. Přesný formát úspěchu neověřen.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "patronVlastnostiUzivatele",
+      "title": "Údaje zastupované osoby",
+      "group": "Patron",
+      "type": "Čtení",
+      "description": "Zobrazí vlastnosti oprávněně zastupovaného strávníka.",
+      "versionHint": "Patron",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "sid": "Identifikátor relace příslušného účtu.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "evCislo": "Evidenční číslo dle dané operace."
+      },
+      "requestExamples": {
+        "example": {
+          "sid": "<SID>",
+          "cislo": "0000",
+          "url": "<s5url>",
+          "lang": "CZ",
+          "ignoreCert": false,
+          "evCislo": 0
+        }
+      },
+      "returns": "Web používá mimo jiné Jmeno, Prijmeni a Blokace.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "getProtokol",
+      "title": "Protokol relace",
+      "group": "Protokoly a provoz",
+      "type": "Čtení",
+      "description": "Přehled událostí zvoleného účtu. Výchozí úroveň webu je KP.",
+      "versionHint": "S5",
+      "implementedInPython": true,
+      "testedByAuthor": true,
+      "webMethod": "POST",
+      "measurements": [
+        {
+          "version": "4.51",
+          "method": "GET",
+          "result": "3002"
+        },
+        {
+          "version": "5.15",
+          "method": "GET",
+          "result": "OK"
+        }
+      ],
+      "parameters": {
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "s5url": "Směrovací hodnota jídelny z přihlášení nebo s4Polozky.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "uroven": "Úroveň protokolu.",
+        "evCislo": "Evidenční číslo dle dané operace."
+      },
+      "requestExamples": {
+        "example": {
+          "cislo": "<číslo jídelny S5>",
+          "s5url": "<s5url>",
+          "sid": "<SID>",
+          "ignoreCert": false,
+          "lang": "CZ",
+          "uroven": "KP",
+          "evCislo": 0
+        }
+      },
+      "returns": "Pole záznamů s datum, cas, funkce, priorita a dalšími údaji. Může obsahovat soukromé identifikátory. Na S4 chyba 3002.",
+      "responseExample": {
+        "kind": "model",
+        "body": [
+          {
+            "datum": "21.12.2026",
+            "cas": "12:00:00",
+            "funkce": "<operace>"
+          }
+        ]
+      },
+      "notes": null
+    },
+    {
+      "path": "sendProtokol",
+      "title": "Zápis do protokolu",
+      "group": "Protokoly a provoz",
+      "type": "Zápis",
+      "description": "Web posílá provozní informace například při nalezení neuložených objednávek.",
+      "versionHint": "S5 pozorováno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "s5url": "Směrovací hodnota jídelny z přihlášení nebo s4Polozky.",
+        "cislo": "Číslo jídelny jako text, např. 0000.",
+        "sid": "Identifikátor relace příslušného účtu.",
+        "number": "Číslo události nebo chyby.",
+        "message": "Text události.",
+        "priorita": "Priorita události.",
+        "funkce": "Volba funkce nebo název operace.",
+        "vstupniZarizeni": "Identifikace klientské aplikace.",
+        "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
+        "uroven": "Úroveň protokolu.",
+        "evCislo": "Evidenční číslo dle dané operace.",
+        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+      },
+      "requestExamples": {
+        "example": {
+          "s5url": "<s5url>",
+          "cislo": "<číslo jídelny S5>",
+          "sid": "<SID>",
+          "number": "<number>",
+          "message": "<message>",
+          "priorita": "<priorita>",
+          "funkce": "<funkce>",
+          "vstupniZarizeni": "<vstupniZarizeni>",
+          "lang": "CZ",
+          "uroven": "KP",
+          "evCislo": 0,
+          "ignoreCert": false
+        }
+      },
+      "returns": "Na sledované stránce web tělo odpovědi nepoužívá. Formát nezjištěn.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "logger",
+      "title": "Diagnostika webu",
+      "group": "Protokoly a provoz",
+      "type": "Zápis",
+      "description": "Odesílání provozních chyb aplikace. Vstupy mohou obsahovat citlivé údaje.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "message": "Text události.",
+        "error": "Podrobnosti chyby.",
+        "backendBody": "Diagnostická data aplikace."
+      },
+      "requestExamples": {
+        "example": {
+          "message": "<message>",
+          "error": "<error>",
+          "backendBody": "<backendBody>"
+        }
+      },
+      "returns": "V pozorovaném volání web výsledek dále nečte. Formát nezjištěn.",
+      "responseExample": null,
+      "notes": null
+    },
+    {
+      "path": "useStaticFile",
+      "title": "Text na úvodní obrazovce",
+      "group": "Protokoly a provoz",
+      "type": "Čtení",
+      "description": "Web používá konfigurovaný zdroj splashText a dobu obnovení při zobrazení přihlašovací stránky.",
+      "versionHint": "Neurčeno",
+      "implementedInPython": false,
+      "testedByAuthor": false,
+      "webMethod": "POST",
+      "measurements": [],
+      "parameters": {
+        "fileName": "Jméno webového podkladu.",
+        "expiresInMin": "Doba uložení v minutách.",
+        "getUrl": "Zdroj nastavený aplikací.",
+        "forceDownload": "Obnovit uložený text."
+      },
+      "requestExamples": {
+        "example": {
+          "fileName": "<fileName>",
+          "expiresInMin": "<expiresInMin>",
+          "getUrl": "<getUrl>",
+          "forceDownload": "<forceDownload>"
+        }
+      },
+      "returns": "Při úspěchu web čte state rovno success a text data s oddělenými částmi.",
+      "responseExample": null,
+      "notes": null
+    }
+  ]
+}

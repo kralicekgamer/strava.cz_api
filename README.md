@@ -2,6 +2,10 @@
 
 Dokumentaci REST API najdeš na **[https://strava.kralyk.dev/](https://strava.kralyk.dev/)**.
 
+Píšeš aplikaci s pomocí AI? Dej agentovi [návod k integraci](docs/llms.txt).
+
+Chceš si napsat vlastní knihovnu nebo volat Strava.cz přímo z jiného jazyka? V [JSON katalogu](docs/endpoints.json) najdeš i cesty mimo Python, parametry, ukázky a výsledky měření. Tady je [postup ověření na vlastní jídelně](docs/http.txt).
+
 **Neoficiální knihovna pro Python**, se kterou si můžeš stáhnout jídelníček ze [Strava.cz](https://app.strava.cz/), zkontrolovat platby nebo přihlásit a odhlásit obědy.
 
 [Instalace](#instalace) · [Přihlášení](#přihlášení) · [Endpointy](#endpointy) · [Objednávky](#objednávky) · [Chyby](#chyby) · [Test API](#test-api) · [Verze](#verze)

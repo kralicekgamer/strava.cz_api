@@ -1,0 +1,123 @@
+# Strava.cz pro vývojáře aplikací a AI agenty
+
+> Neoficiální podklady pro české školní jídelny Strava.cz. Sportovní služba Strava.com má jiné API.
+
+## Vyber způsob integrace
+
+- Vlastní aplikace nebo knihovna v libovolném jazyce přímo přes HTTP. Začni [postupem ověření na vlastní jídelně](https://strava.kralyk.dev/http.txt) a [katalogem JSON](https://strava.kralyk.dev/endpoints.json). V repozitáři jsou to docs/http.txt a docs/endpoints.json. Zahrnují i cesty mimo Python. Vyber podle názvu a popisu existující poznatky. Odliš pozorování webu od skutečných měření. Ověř jen potřebná čtení. Python pro tuto větev nepotřebuješ.
+- Aplikace nad Python knihovnou. Balíček se instaluje jako strava-cz-api a importuje jako strava_cz_api. Použij následující příklady a signatury.
+
+## Ověření Python knihovny
+
+Tento přehled popisuje zdrojový kód v repozitáři. Vydání na PyPI může mít jiné metody. V prostředí cílové aplikace ověř import a signaturu. Tento příklad nevolá server.
+
+```python
+import inspect
+import strava_cz_api as client
+
+print(client.__file__)
+for name in ("supports", "getJidelnicekToday", "getVydej"):
+    method = getattr(client.Api, name, None)
+    print(name, inspect.signature(method) if callable(method) else "chybí")
+```
+
+- Pokud metoda chybí, uveď rozdíl verzí. Nepřidávej smyšlený alias ani náhradní HTTP volání.
+- Python metody jsou synchronní. V asynchronní aplikaci počítej s blokujícím HTTP.
+- Číslo jídelny je text včetně úvodních nul. Každý účet potřebuje vlastní instanci Api, která průběžně aktualizuje cookies.
+
+## Čtení dat
+
+Veřejný jídelníček získáš přes Public.getJidelnicek(cislo). Public.getJidelnicekPage(cislo) má jiný tvar odpovědi s poli canteen, meals a objednavkyOdDo. Pro vlastní objednávky se přihlas.
+
+```python
+from strava_cz_api import Auth, UnsupportedFeatureError
+
+def prvni_nabidka(username, password, cislo):
+    api = Auth.init(username, password, cislo, zustat_prihlasen=False)
+    try:
+        try:
+            return api.getJidelnicekToday()
+        except UnsupportedFeatureError:
+            return None
+    finally:
+        api.logOut()
+```
+
+V této ukázce None znamená nedostupnou funkci. Prázdný seznam znamená, že první tabulka chybí nebo je prázdná. getJidelnicekToday() čte table0, která může patřit příštímu dni. Pro konkrétní datum projdi tabulky z getJidelnicekAll() a porovnej datum řádků. Neodvozuj datum z čísla tabulky.
+
+Auth.init() vrací Api. Pouze při ručním přihlášení přes Auth.login() rozbaluj data, cookie. Auth.getCredentials(data) vrací sid, s5url. Pro převzatou relaci použij Api(sid, Public.getS5url(cislo), cislo) a ponech ji aktivní. Do logů ani příkladů nekopíruj přihlašovací údaje, cookies nebo osobní data.
+
+## Dostupnost a chyby
+
+- api.supports("getVydej") přijímá přesný název Python metody. Může načíst verzi a informace o účtu. Nevolá samotný výdej. True nezaručuje úspěšnou odpověď.
+- Verzi, směrování a příznaky účtu vyhodnocuje klient. Výdej, počty jídel a prodej může účet zakázat. Neobcházej zákaz přímým požadavkem. Po změně nastavení použij api.getVersion(refresh=True) pro obnovení verze a zneplatnění příznaků.
+- Odliš UnsupportedFeatureError od prázdných dat. Při chybě QR zachyť QrPlatbaError před NelzePrihlasit. Kód 35 u QR sám o sobě neznamená neplatné přihlášení. Chyba služby může přijít v JSON i při HTTP 555.
+- Chyby knihovny zachytíš přes StravaError, chyby přenosu přes requests.exceptions.RequestException. Při výpadku během zápisu může být výsledek neznámý. Před dalším pokusem načti aktuální stav.
+
+## Objednávky
+
+- S4 při dostupném postOrdersS4 odešli jednou seznam změn s klíči datum, druh, pocet. Metoda sestaví XML a dávku rovnou uloží. Další postOrders() nevolej.
+- S5 nejdřív ověř dostupnost změny i uložení. postJidlo(veta, stav) používá veta z aktuální nabídky, 1 pro přihlášení a 0 pro odhlášení. postOrders() uloží rozpracované změny. resetChanges() je zahodí.
+- Zápisy testuj s náhradou HTTP. Živý test repozitáře kontroluje jen dostupnost zápisů. Z úspěchu této kontroly nelze vyvodit, že server objednávku uložil.
+
+## Když používáš HTTP přímo nebo v jiném jazyce
+
+V katalogu vyhledej přesnou cestu včetně velikosti písmen. implemented říká, zda ji používá Python klient. author označuje osobní ověření autorem. V s4 a s5 znamená null chybějící měření. Ukázky jsou zkrácené. Nepovažuj všechna pole za povinná ani ukázková data za úplné schéma.
+
+Například api.getJidelnicekAll() volá GET /api/objednavky. Klient posílá JSON v těle i u GET. Ověř podporu ve svém HTTP klientovi. Metoda webu se může lišit od metody Python klienta. Parametry ověř v konkrétním volání ve strava.py a přenos v action.py. Pokud formát nelze doložit, vyžádej anonymizovaný vzorek.
+
+Burza, docházka, detail zprávy, označení zprávy jako přečtené a potvrzení upozornění jsou pouze v HTTP dokumentaci. Z názvu cesty nelze odvodit název Python metody.
+
+## Zdroje
+
+- [Instalace, příklady a matice verzí](https://github.com/kralicekgamer/strava.cz_api/blob/master/README.md)
+- [Implementace Python klienta](https://github.com/kralicekgamer/strava.cz_api/tree/master/strava_cz_api)
+- [HTTP katalog](https://strava.kralyk.dev/#prehled)
+- [Data katalogu v JSON](https://strava.kralyk.dev/endpoints.json)
+- [Testy s náhradou HTTP](https://github.com/kralicekgamer/strava.cz_api/tree/master/tests)
+
+## Veřejné signatury Pythonu
+
+Metody Api volej na instanci. U konstruktoru značí ... výchozí cookie knihovny, argument běžně vynech.
+
+```text
+Public.getJidelna(cislo_jidelny)
+Public.getJidelnicek(cislo_jidelny, lang='CZ')
+Public.getJidelnicekPage(cislo_jidelny, lang='CZ')
+Public.getJidelny()
+Public.getS5url(cislo_jidelny)
+Public.getVersion(cislo_jidelny)
+Public.getVersionDetails(cislo_jidelny)
+Auth.getCredentials(data)
+Auth.init(username, password, cislo_jidelny, lang='CZ', zustat_prihlasen=True, cookie='NEXT_LOCALE=cs')
+Auth.login(username, password, cislo_jidelny, lang='CZ', zustat_prihlasen=True, cookie='NEXT_LOCALE=cs')
+Api(sid, s5url, cislo_jidelny, cookie=..., lang='CZ')
+Api.getHistorieKlienta(date)
+Api.getInfo(resetTables=False)
+Api.getJidelna()
+Api.getJidelnicekAll()
+Api.getJidelnicekToday()
+Api.getMessages()
+Api.getMessagesAmount()
+Api.getOrderModalDetails(veta, cislo_jidelnicku, datum, druh, fetch_gramaze=True, fetch_hodnoceni=True)
+Api.getPlatby()
+Api.getPoctyJidel(datum)
+Api.getProdej()
+Api.getProtokol()
+Api.getQrPlatba()
+Api.getUsername()
+Api.getVersion(refresh=False)
+Api.getVydej()
+Api.logOut()
+Api.postDen(datum, stav)
+Api.postJidlo(veta, stav)
+Api.postOrders()
+Api.postOrdersS4(zmeny)
+Api.resetChanges()
+Api.supports(method)
+Api.userInfo()
+Api.zmenDietu(veta, dieta)
+Api.zmenJazyk(lang)
+Api.zmenVydejniMisto(veta, vydejni_misto)
+Filter.filter_json(items, jidelnicek)
+```
