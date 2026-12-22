@@ -8,7 +8,7 @@ Chceš si napsat vlastní knihovnu nebo volat Strava.cz přímo z jiného jazyka
 
 **Neoficiální knihovna pro Python**, se kterou si můžeš stáhnout jídelníček ze [Strava.cz](https://app.strava.cz/), zkontrolovat platby nebo přihlásit a odhlásit obědy.
 
-[Instalace](#instalace) · [Přihlášení](#přihlášení) · [Endpointy](#endpointy) · [Objednávky](#objednávky) · [Chyby](#chyby) · [Test API](#test-api) · [Verze](#verze)
+[Instalace](#instalace) · [Přihlášení](#přihlášení) · [Endpointy](#endpointy) · [Typy a data](#typy-a-formáty-data) · [Objednávky](#objednávky) · [Chyby](#chyby) · [Test API](#test-api) · [Verze](#verze)
 
 > ⚠️ **Každá jídelna je trochu jiná.** Liší se názvy chodů, počet jídel i to, co ti jídelna povolí. Snažil jsem se, aby knihovna fungovala co nejuniverzálněji. Pokud ti něco nejde, začni [testem API](#test-api) na svém účtu.
 
@@ -36,6 +36,8 @@ print(Public.getJidelnicek(cislo))
 > ℹ️ Číslo jídelny předávej jako text. Když z `"0123"` uděláš číslo, přijdeš o první nulu.
 
 ## Přihlášení
+
+> 💡 Nemáš účet? [Vytvoř si demo účet](https://www.strava.cz/strava/Stravnik/Demo) pro jídelnu `0000`. Na začátku každého měsíce se demo účty mažou. Pak si vytvoř nový.
 
 Nejjednodušší je `Auth.init()`. Vrátí ti rovnou připravený objekt `Api`. Takhle si vypíšeš jídla z prvního dne nabídky a u každého uvidíš, kolik porcí máš objednaných.
 
@@ -196,11 +198,42 @@ print(Filter.filter_json(["datum", "nazev", "pocet"], nabidka))
 | `getProdej()` | Na S5 seznam nákupů | `POST /api/prodej` |
 | `getQrPlatba()` | Na S5 podklady pro QR platbu. Peníze se neodesílají | `POST /api/qr` |
 
+## Typy a formáty data
+
+Číslo jídelny nech jako text, aby zůstaly úvodní nuly. U ostatních polí si zkontroluj typ přímo v odpovědi. Například text `"0"` je v Pythonu pravdivý, takže u příznaku s hodnotami `0` a `1` ověřuj `hodnota in (1, "1")`.
+
+| Kde | Formát | Co dělá knihovna |
+|---|---|---|
+| `datum` v řádku nabídky | Text `DD.MM.YYYY`, např. `22.12.2026` | Vrací hodnotu serveru. Další možné formáty odpovědí nemám ověřené. |
+| `getOrderModalDetails()`, `postOrdersS4()` | Text `DD.MM.YYYY` nebo `YYYY-MM-DD` | Převede datum na `2026-12-22` před odesláním. |
+| `postDen()`, `getPoctyJidel()` | Text `YYYY-MM-DD` | Odešle hodnotu beze změny. Přijetí českého formátu serverem nemám ověřené. |
+| `getHistorieKlienta()` | První den měsíce, např. `2026-12-01` | Den neupravuje. |
+| `casKonec`, `casOdhlaseni` | V ukázce S5 text `2026-06-29T11:50:00` | Ukázka neobsahuje časové pásmo. Nevím, jestli všechny jídelny používají stejné. |
+
+Pokud máš datum v českém formátu, před voláním `postDen()` ho převeď. Stačí standardní Python.
+
+```py
+from datetime import datetime
+
+datum = datetime.strptime("22.12.2026", "%d.%m.%Y").date().isoformat()
+# "2026-12-22"
+```
+
 ## Objednávky
+
+| Co řešíš | S4 | S5 |
+|---|---|---|
+| Výběr jídla | Dvojice `datum` a `druh` | `veta` z aktuálního řádku |
+| Omezení | `omezeni` jako text na demu | `omezeniObj` jako objekt v ukázce |
+| Příprava | Změny držíš u sebe | `postJidlo()` nebo `postDen()` připraví změny na serveru |
+| Uložení | `postOrdersS4(zmeny)` pošle dávku XML | `postOrders()` potvrdí změny s `xml=None` |
+| Zrušení před uložením | Zahoď připravenou dávku | `resetChanges()` zahodí rozpracované změny |
 
 > ⚠️ **Na S4 se změny uloží hned, na S5 je musíš potvrdit.** Než něco odešleš, zkontroluj si datum, počet porcí a uzávěrku. V ukázkách je `jidlo` jeden konkrétní řádek, který sis vybral z `api.getJidelnicekAll()`.
 
 ### S4 – pošli jen změněné řádky
+
+Knihovna vyžaduje pro `druh` jeden neprázdný znak a pro `pocet` celé číslo od 0 do 99999. Stejná dvojice `datum` a `druh` nesmí být v dávce dvakrát. To jsou kontroly při sestavení XML. Kolik porcí ti jídelna opravdu povolí, závisí na jejím nastavení.
 
 `postOrdersS4(zmeny)` sestaví XML a celou dávku rovnou uloží přes `POST /api/saveOrders`. Po něm už `postOrders()` nevolej. Dokud jsi dávku neodeslal, stačí ji zahodit.
 
@@ -299,12 +332,20 @@ U zápisů test jen vypíše dostupnost. Nic si tím neobjednáš ani nezmění�
 
 ## Struktura jídelníčku
 
-V `getJidelnicekAll()` najdeš pro každý den jednu tabulku. Pro objednání na S4 tě zajímají hlavně `datum` a `druh`. Na S5 použiješ `veta`. Aktuální počet objednaných porcí je v `pocet`.
+V `getJidelnicekAll()` projdi tabulky `table0`, `table1` a další. Den zjistíš z pole `datum`. Pro objednání na S4 tě zajímají hlavně `datum` a `druh`. Na S5 použiješ `veta`. Aktuální počet objednaných porcí je v `pocet`.
+
+**S4.51 · výřez z dema** při čtení `getJidelnicekAll()` dne 22. 12. 2026
+
+```json
+{"datum": "22.12.2026", "druh": "4", "cena": "25.00", "pocet": 0}
+```
+
+Ve všech 30 řádcích byly `datum`, `druh`, `druh_popis`, `nazev`, `cena` a `omezeni` text. `pocet` byl celé číslo. Pole `veta`, `cisloJidelnicku`, `omezeniObj` a `burza` chyběla. Přesný vztah `druh` a `druh_popis` nemám ověřený.
 
 <details>
 <summary>Ukázat komentovaný řádek ze S5</summary>
 
-Ukázka vychází z S5.13 a obsahuje i pole z novějších verzí. Některé hodnoty se podle jídelny liší.
+Ukázka vychází z S5.13 a obsahuje i pole z novějších verzí. V ukázce jsou `veta` a `cisloJidelnicku` text, i když vypadají jako čísla. Povinnost polí a stejné typy na všech jídelnách nemám ověřené.
 
 ```jsonc
 {
@@ -312,7 +353,7 @@ Ukázka vychází z S5.13 a obsahuje i pole z novějších verzí. Některé hod
         {
             "id": 0,
             "datum": "30.06.2026", // datum
-            "druh_popis": "Oběd", // část
+            "druh_popis": "Oběd", // text z nabídky
             "druh_chod": "Oběd", // chod
             "nazev": "Oběd 1", // název chodu (oběd č. 1, Řízek)
             "popis": "Oběd", // popis chodu
@@ -321,7 +362,7 @@ Ukázka vychází z S5.13 a obsahuje i pole z novějších verzí. Některé hod
             "alergeny_text": "", // alergeny
             "alergeny": [], // alergeny
             "chod": "C", // označení chodu (A=snídaně, B=svačina, C=oběd/balíček, D=svačina, E=večeře, F=druhá večeře)
-            "druh": "OB", // druh chodu ve zkratce
+            "druh": "OB", // kód z nabídky, přesný význam neověřen
             "cena": "45.00", // cena
             "polevka": "N", // příznak polévky
             "pocet": 1, // 1 = přihlášeno, 0 = odhlášeno

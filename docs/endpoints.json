@@ -71,7 +71,7 @@
           "objednavkyOdDo": "21.12.2026 - 31.12.2026"
         }
       },
-      "notes": null
+      "notes": "Datum v ukázce je text DD.MM.YYYY. V nabídce S4 (4.51) jsme v poli druh viděli například kódy 1, 3 a P. Na S5 (5.15) jsme v jednom řádku našli druh i druh_popis. Přesný význam kódů ani vztah mezi oběma poli nemáme ověřený. Z kódu proto neodvozuj název jídla ani typ chodu."
     },
     {
       "path": "zarAMesta",
@@ -185,7 +185,7 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "s5url": "Směrovací hodnota jídelny z přihlášení nebo s4Polozky.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -225,7 +225,7 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -267,7 +267,7 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "getLastActualization": "Načíst také čas poslední aktualizace."
       },
       "requestExamples": {
@@ -396,7 +396,7 @@
         "sid": "Identifikátor relace příslušného účtu.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "cislo": "Číslo jídelny jako text, např. 0000.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
         "getText": "Načíst také texty jídelny.",
         "checkVersion": "Vyžádat kontrolu verze.",
@@ -455,7 +455,7 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -518,7 +518,7 @@
         "email": "E-mail účtu.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -649,7 +649,7 @@
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
         "konto": "Volba konta, v požadavku webu 0.",
         "podminka": "Podmínka výběru. Web posílá prázdný text.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -682,7 +682,7 @@
           ]
         }
       },
-      "notes": "Burza nemá v prohlédnutém webu vlastní čtecí cestu. Pole burza obsahuje nabidka, poptavka, zmena a ostatni. I při vypnuté burze se objevují nulové hodnoty. Web kontroluje také termíny a omezeniObj.bur."
+      "notes": "Na demu S4.51 mělo 22. 12. 2026 všech 30 řádků datum, druh, druh_popis, nazev, cena a omezeni jako text, pocet jako celé číslo. V ukázce S5 jsou veta a cisloJidelnicku text, omezeniObj objekt. Shodné typy a přítomnost polí u všech jídelen nejsou ověřené. Burza nemá v prohlédnutém webu vlastní čtecí cestu. Pole burza obsahuje nabidka, poptavka, zmena a ostatni. I při vypnuté burze se objevují nulové hodnoty. Web kontroluje také termíny a omezeniObj.bur."
     },
     {
       "path": "orderModalDetails",
@@ -705,12 +705,12 @@
         "sid": "Identifikátor relace příslušného účtu.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "cislo": "Číslo jídelny jako text, např. 0000.",
-        "veta": "Identifikátor řádku objednávky.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "veta": "Identifikátor řádku objednávky. V ukázce S5 text, zachovej typ z nabídky.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "cisloJidelnicku": "Číslo jídelníčku z daného řádku.",
-        "datum": "Datum nebo interval dle konkrétní operace.",
-        "druh": "Druh jídla z řádku nabídky.",
+        "cisloJidelnicku": "Číslo jídelníčku z řádku. V ukázce S5 text, jednotný typ není ověřený.",
+        "datum": "V požadavcích orderModalDetails, objednejDenS5, poctyJidel a historieKlienta text YYYY-MM-DD. U historie první den měsíce. U jiných operací není jednotný formát ověřený.",
+        "druh": "Kód z pole druh v řádku nabídky. Přesný význam jednotlivých kódů není ověřený.",
         "fetchGramaze": "Požadovat data o gramáži.",
         "fetchHodnoceni": "Požadovat hodnocení, pokud je dostupné."
       },
@@ -757,10 +757,10 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "sid": "Identifikátor relace příslušného účtu.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
-        "veta": "Identifikátor řádku objednávky.",
-        "pocet": "Cílový počet porcí. Nula obvykle znamená odhlášení.",
+        "veta": "Identifikátor řádku objednávky. V ukázce S5 text, zachovej typ z nabídky.",
+        "pocet": "Cílový počet porcí. Python pro S5 předává stav jako pocet, např. číslo 0 pro odhlášení nebo 1 pro přihlášení. Přijetí textu není ověřené.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -792,10 +792,10 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "sid": "Identifikátor relace příslušného účtu.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
-        "datum": "Datum nebo interval dle konkrétní operace.",
-        "pocet": "Cílový počet porcí. Nula obvykle znamená odhlášení.",
+        "datum": "V požadavcích orderModalDetails, objednejDenS5, poctyJidel a historieKlienta text YYYY-MM-DD. U historie první den měsíce. U jiných operací není jednotný formát ověřený.",
+        "pocet": "Cílový počet porcí. Python pro S5 předává stav jako pocet, např. číslo 0 pro odhlášení nebo 1 pro přihlášení. Přijetí textu není ověřené.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -829,7 +829,7 @@
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "xml": "XML jako řetězec, pro potvrzení rozpracovaných objednávek S5 null.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "S5": {
@@ -851,7 +851,7 @@
       },
       "returns": "Web rozlišuje chybu, hodnotu false a úspěch. Na S5 dále pracuje s polem produkty a hodnotou konto. Uložení dávky pro S4 nebylo živě ověřeno.",
       "responseExample": null,
-      "notes": null
+      "notes": "S4 používá dvojici datum a druh. Klient v XML posílá datum YYYY-MM-DD, jednoznakový druh a celočíselný pocet. Změny před odesláním drží aplikace. Na S5 se nejdřív mění řádek podle veta přes pridejJidloS5 nebo den přes objednejDenS5. Teprve saveOrders s xml=null změny potvrdí."
     },
     {
       "path": "zmenDietu",
@@ -868,10 +868,10 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "sid": "Identifikátor relace příslušného účtu.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
-        "veta": "Identifikátor řádku objednávky.",
+        "veta": "Identifikátor řádku objednávky. V ukázce S5 text, zachovej typ z nabídky.",
         "dieta": "Identifikátor diety.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -903,10 +903,10 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "sid": "Identifikátor relace příslušného účtu.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
-        "veta": "Identifikátor řádku objednávky.",
+        "veta": "Identifikátor řádku objednávky. V ukázce S5 text, zachovej typ z nabídky.",
         "vydejniMisto": "Identifikátor výdejního místa.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -939,7 +939,7 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "vstupniZarizeni": "Identifikace klientské aplikace."
       },
       "requestExamples": {
@@ -973,7 +973,7 @@
         "sid": "Identifikátor relace příslušného účtu.",
         "xmlHodnoceni": "XML hodnocení daného jídla.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -1016,8 +1016,8 @@
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "sid": "Identifikátor relace příslušného účtu.",
         "funkce": "Volba funkce nebo název operace.",
-        "datum": "Datum nebo interval dle konkrétní operace.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "datum": "V požadavcích orderModalDetails, objednejDenS5, poctyJidel a historieKlienta text YYYY-MM-DD. U historie první den měsíce. U jiných operací není jednotný formát ověřený.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
       },
       "requestExamples": {
@@ -1075,7 +1075,7 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "s5url": "Směrovací hodnota jídelny z přihlášení nebo s4Polozky.",
         "sid": "Identifikátor relace příslušného účtu.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
       },
       "requestExamples": {
@@ -1128,7 +1128,7 @@
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -1181,9 +1181,9 @@
         "sid": "Identifikátor relace příslušného účtu.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "cislo": "Číslo jídelny jako text, např. 0000.",
-        "datum": "Datum nebo interval dle konkrétní operace.",
+        "datum": "V požadavcích orderModalDetails, objednejDenS5, poctyJidel a historieKlienta text YYYY-MM-DD. U historie první den měsíce. U jiných operací není jednotný formát ověřený.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -1245,7 +1245,7 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "s5url": "Směrovací hodnota jídelny z přihlášení nebo s4Polozky.",
         "sid": "Identifikátor relace příslušného účtu.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
       },
       "requestExamples": {
@@ -1297,7 +1297,7 @@
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -1497,7 +1497,7 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "sid": "Identifikátor relace příslušného účtu.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
       },
       "requestExamples": {
@@ -1570,7 +1570,7 @@
         "sid": "Identifikátor relace příslušného účtu.",
         "s5url": "Směrovací hodnota jídelny z přihlášení nebo s4Polozky.",
         "cislo": "Číslo jídelny jako text, např. 0000.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
       },
       "requestExamples": {
@@ -1614,7 +1614,7 @@
         "email": "E-mail účtu.",
         "zpravy": "Seznam změn zpráv, v nastavení S4 volby odběru.",
         "xml": "XML jako řetězec, pro potvrzení rozpracovaných objednávek S5 null.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "S5": {
@@ -1646,7 +1646,7 @@
         "sid": "Identifikátor relace příslušného účtu.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -1676,7 +1676,7 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "sid": "Identifikátor relace příslušného účtu.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
       },
       "requestExamples": {
@@ -1735,7 +1735,7 @@
         "typNastaveni": "Typ formuláře.",
         "xml": "XML jako řetězec, pro potvrzení rozpracovaných objednávek S5 null.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "verze": "Verze systému jídelny."
       },
       "requestExamples": {
@@ -1770,7 +1770,7 @@
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "sid": "Identifikátor relace příslušného účtu.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -1802,7 +1802,7 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "xml": "XML jako řetězec, pro potvrzení rozpracovaných objednávek S5 null.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -1946,7 +1946,7 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
         "heslo": "Heslo uživatele.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit."
       },
       "requestExamples": {
@@ -2301,7 +2301,7 @@
         "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "resetTables": "Požadavek na obnovení pracovních tabulek."
       },
       "requestExamples": {
@@ -2335,10 +2335,10 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "datum": "Datum nebo interval dle konkrétní operace.",
+        "datum": "V požadavcích orderModalDetails, objednejDenS5, poctyJidel a historieKlienta text YYYY-MM-DD. U historie první den měsíce. U jiných operací není jednotný formát ověřený.",
         "tridy": "Filtr tříd.",
         "kategorie": "Filtr kategorií.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {
@@ -2372,11 +2372,11 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
         "evCislo": "Evidenční číslo dle dané operace.",
-        "datum": "Datum nebo interval dle konkrétní operace.",
-        "pocet": "Cílový počet porcí. Nula obvykle znamená odhlášení.",
+        "datum": "V požadavcích orderModalDetails, objednejDenS5, poctyJidel a historieKlienta text YYYY-MM-DD. U historie první den měsíce. U jiných operací není jednotný formát ověřený.",
+        "pocet": "Cílový počet porcí. Python pro S5 předává stav jako pocet, např. číslo 0 pro odhlášení nebo 1 pro přihlášení. Přijetí textu není ověřené.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "tridy": "Filtr tříd.",
         "kategorie": "Filtr kategorií.",
         "vyvoz": "Filtr vývozních linek.",
@@ -2418,12 +2418,12 @@
         "sid": "Identifikátor relace příslušného účtu.",
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
-        "veta": "Identifikátor řádku objednávky.",
+        "veta": "Identifikátor řádku objednávky. V ukázce S5 text, zachovej typ z nabídky.",
         "hromadne": "Volba hromadné změny.",
-        "pocet": "Cílový počet porcí. Nula obvykle znamená odhlášení.",
+        "pocet": "Cílový počet porcí. Python pro S5 předává stav jako pocet, např. číslo 0 pro odhlášení nebo 1 pro přihlášení. Přijetí textu není ověřené.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "tridy": "Filtr tříd.",
         "kategorie": "Filtr kategorií.",
         "vyvoz": "Filtr vývozních linek.",
@@ -2467,7 +2467,7 @@
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "resetTables": "Požadavek na obnovení pracovních tabulek."
       },
       "requestExamples": {
@@ -2502,7 +2502,7 @@
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "id": "Identifikátor příslušného účtu nebo osoby podle operace.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "resetTables": "Požadavek na obnovení pracovních tabulek."
       },
       "requestExamples": {
@@ -2536,7 +2536,7 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "url": "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "evCislo": "Evidenční číslo dle dané operace."
       },
       "requestExamples": {
@@ -2579,7 +2579,7 @@
         "cislo": "Číslo jídelny jako text, např. 0000.",
         "s5url": "Směrovací hodnota jídelny z přihlášení nebo s4Polozky.",
         "sid": "Identifikátor relace příslušného účtu.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
         "uroven": "Úroveň protokolu.",
         "evCislo": "Evidenční číslo dle dané operace."
@@ -2631,7 +2631,7 @@
         "lang": "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
         "uroven": "Úroveň protokolu.",
         "evCislo": "Evidenční číslo dle dané operace.",
-        "ignoreCert": "Příznak konfigurace jídelny. Při měření byla použita hodnota false."
+        "ignoreCert": "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená."
       },
       "requestExamples": {
         "example": {

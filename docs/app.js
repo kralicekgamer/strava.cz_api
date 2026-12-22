@@ -32,6 +32,7 @@ function status(s) {
   const label={OK:"Úspěch",část:"Dílčí chyba",35:"Chyba 35",3002:"Chyba 3002"};
   return `<span class="tag ${s==="OK"?"ok":s?"warn":""}">${label[s]||"Neměřeno"}</span>`;
 }
+const demoInfo = '<p>Nemáš účet? <a href="https://www.strava.cz/strava/Stravnik/Demo">Vytvoř si demo účet</a> pro jídelnu <code>0000</code>. Na začátku každého měsíce se demo účty mažou.</p>';
 function method(r) {
   const http=webMethod(r) || r.query;
   const evidence=r.s4||r.s5;
@@ -42,6 +43,7 @@ function method(r) {
     ${!r.author ? '<div class="notice ai-warning" role="note"><strong>Tento popis vytvořila AI.</strong> Informace o endpointu nejsou ověřené.</div>' : ""}
     <div class="route"><span class="tag ${http.toLowerCase()}">${http}</span><code class="path">/api/${r.path}</code></div>
     <p>${r.description}</p>
+    ${["login","jidelnickyPage"].includes(r.path) ? demoInfo : ""}
     <div class="tags"><span class="tag version">${r.version}</span><span class="tag ${r.type==="Čtení"?"":"warn"}">${r.type}</span>
     ${implementation(r)} ${origin(r)}</div>
     ${r.type==="Zápis"?'<div class="notice">Tato operace může změnit data nebo odeslat zprávu. Ukázka nic neodesílá.</div>':""}
@@ -56,8 +58,9 @@ function method(r) {
     <p class="meta">${evidence?"Měřeno přes "+r.query+". ":""}${r.path==="jidelnicky"?"Zdroj je původní klient.":"Web používá POST."} <a href="#verze">Jak číst výsledky</a></p></div></div>
     <div class="samples">${panel("Tělo požadavku"+(["saveOrders","ulozNastaveniKlienta"].includes(r.path)?" · S5":""),sample(r),r.path)}
     ${r.path==="saveOrders"?panel("Tělo požadavku · S4",s4OrderSample(r)):""}
-    ${r.path in examples?panel(r.path==="qr"?"HTTP 555 · výřez chyby":"Příklad odpovědi", examples[r.path]):""}
-    <p class="meta">Ukázky JSON jsou zkrácené. Hodnoty v lomených závorkách jsou zástupné. ${r.path==="qr"?"Chyba pochází ze skutečné odpovědi.":r.path in examples?"Data v příkladu jsou modelová.":"Chybí spolehlivý vzorek návratových dat."}</p></div></div>
+    ${r.path==="objednavky"?panel("S4.51 · výřez řádku z dema · 22. 12. 2026",{datum:"22.12.2026",druh:"4",cena:"25.00",pocet:0}):""}
+    ${r.path in examples?panel(r.path==="qr"?"HTTP 555 · výřez chyby":r.path==="objednavky"?"S5 · modelová odpověď":"Příklad odpovědi", examples[r.path]):""}
+    <p class="meta">Ukázky JSON jsou zkrácené. Hodnoty v lomených závorkách jsou zástupné. ${r.path==="qr"?"Chyba pochází ze skutečné odpovědi.":r.path==="objednavky"?"Výřez S4 pochází z dema. Ukázka S5 je modelová.":r.path in examples?"Data v příkladu jsou modelová.":"Chybí spolehlivý vzorek návratových dat."}</p></div></div>
     <div class="pager">${pager(endpoints[i-1],"←")}${pager(endpoints[i+1],"→")}</div>`;
 }
 function icon(label, style, shape) {
@@ -76,6 +79,7 @@ function origin(r) {
 }
 function overview(){
   return `<div class="overview"><div class="crumb">Strava.cz <span>/</span> Přehled</div><h1>Přehled endpointů Strava.cz</h1>
+  ${demoInfo}
   <div class="stats"><div><b>${endpoints.length}</b>popsaných cest</div><div><b>${endpoints.filter(r=>r.implemented).length}</b>v Python API</div><div><b>${endpoints.filter(r=>!r.implemented).length}</b>pouze v docs</div></div>
   <div class="legend"><span>${implementation({implemented:true})} V Python API</span><span>${implementation({implemented:false})} Pouze v docs</span><span>${origin({author:true})} Člověk</span><span>${origin({author:false})} AI</span></div>
   ${groups.map(g=>`<h2>${g}</h2><div class="wrap"><table><thead><tr><th>Cesta v /api/</th><th>Python API</th><th>Původ</th></tr></thead><tbody>
@@ -85,7 +89,11 @@ function versions(){
   return `<div class="overview"><div class="crumb">Strava.cz <span>/</span> Rozhraní</div><h1>Verze a chyby</h1>
   <h2>Jak zjistit verzi</h2>
   <p>V odpovědi <a href="#s4Polozky">s4Polozky</a> hledej verze[0] a urlwsdl_s[0]. Na S4 je směrování zpravidla prázdné. U S5 může <a href="#verzeS5">verzeS5</a> rozlišit aplikaci jídelny a verzi služby. Při měření šlo o 5.15H a 5.16.2.1.</p>
+  <h2>Typy a formáty data</h2>
+  <p>V řádcích <a href="#objednavky">objednávek</a> najdeš například <code>22.12.2026</code>. Pro <a href="#orderModalDetails">detail jídla</a>, <a href="#objednejDenS5">změnu dne</a> a <a href="#poctyJidel">počty jídel</a> pošli text <code>2026-12-22</code>. Pro <a href="#historieKlienta">historii</a> použij první den měsíce <code>2026-12-01</code>. Přijetí jiných formátů nemáme ověřené.</p>
+  <p>Číslo jídelny ponech jako text včetně počátečních nul. Příznaky účtu mohou být čísla i text. U hodnot 0 a 1 výslovně porovnej s <code>1</code> nebo <code>"1"</code>. V ukázce S5 nemají časy uzávěrek údaj o časovém pásmu.</p>
   <h2>Co se mezi verzemi mění</h2>
+  <p>Na S4 vybíráš řádek podle <code>datum</code> a <code>druh</code>. Na S5 předej <code>veta</code> z aktuální nabídky do <a href="#pridejJidloS5">změny jídla</a>. Pro celý den použij <a href="#objednejDenS5">změnu dne</a>.</p>
   <p><b>S4</b> připravuje změny objednávek v prohlížeči a posílá je hromadně přes <a href="#saveOrders">saveOrders</a> jako escapované XML. S5 mění položky postupně na serveru a ukládá je s xml nastaveným na null.</p>
   <p>Web kontroluje verzi 5.13 u <a href="#zmenJazyk">změny jazyka</a>. Starší dokumentace uvádí burzu od 5.14. Přesná dolní hranice burzy nebyla ověřena. Údaje poskytuje <a href="#objednavky">objednavky</a>. Podpora závisí i na účtu a konkrétním jídle.</p>
   <p>PA označuje osobní účet pro více jídelen, Patron režim oprávněného zástupce. Nejde o čísla verzí. „Neurčeno“ znamená, že nemáme podklad pro určení minimální verze.</p>
@@ -112,7 +120,7 @@ function render(){
   });
   document.title=(row?.title || (page==="verze"?"Verze a chyby":"Přehled"))+" · Strava.cz API";
   el("content").innerHTML=(row?method(row):page==="verze"?versions():overview())+
-    '<footer>Neoficiální dokumentace · Stav k 21. 12. 2026 · <a href="#prehled">Všechny endpointy</a> · <a href="llms.txt">Pro AI agenty</a> · <a href="endpoints.json">HTTP katalog (JSON)</a></footer>';
+    '<footer>Neoficiální dokumentace · Stav k 22. 12. 2026 · <a href="#prehled">Všechny endpointy</a> · <a href="llms.txt">Pro AI agenty</a> · <a href="endpoints.json">HTTP katalog (JSON)</a></footer>';
   menu(false);
   listing();
   const link=el("list").querySelector("[aria-current]");

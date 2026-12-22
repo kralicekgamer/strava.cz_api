@@ -54,6 +54,10 @@ Auth.init() vrací Api. Pouze při ručním přihlášení přes Auth.login() ro
 - Odliš UnsupportedFeatureError od prázdných dat. Při chybě QR zachyť QrPlatbaError před NelzePrihlasit. Kód 35 u QR sám o sobě neznamená neplatné přihlášení. Chyba služby může přijít v JSON i při HTTP 555.
 - Chyby knihovny zachytíš přes StravaError, chyby přenosu přes requests.exceptions.RequestException. Při výpadku během zápisu může být výsledek neznámý. Před dalším pokusem načti aktuální stav.
 
+## Typy a data
+
+Před postDen() a getPoctyJidel() převeď datum z DD.MM.YYYY na YYYY-MM-DD. getHistorieKlienta() očekává první den měsíce. getOrderModalDetails() a postOrdersS4() umějí převést oba formáty samy. Vystačíš s datetime ze standardní knihovny. Na demu S4 byla cena text a pocet celé číslo. Typy z ukázek nejsou zárukou pro další jídelny. Výřez a rozdíly S4 a S5 najdeš v docs/http.txt.
+
 ## Objednávky
 
 - S4 při dostupném postOrdersS4 odešli jednou seznam změn s klíči datum, druh, pocet. Metoda sestaví XML a dávku rovnou uloží. Další postOrders() nevolej.

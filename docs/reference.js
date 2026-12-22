@@ -4,14 +4,14 @@ const fields = {
   cislo: "Číslo jídelny jako text, např. 0000.", lang: "Kód jazyka, např. CZ, SK nebo EN. Dostupnost se může lišit.",
   sid: "Identifikátor relace příslušného účtu.", s5url: "Směrovací hodnota jídelny z přihlášení nebo s4Polozky.",
   url: "Směrování služby podle kontextu volání, u jídelny obvykle hodnota s5url.",
-  ignoreCert: "Příznak konfigurace jídelny. Při měření byla použita hodnota false.",
+  ignoreCert: "Příznak konfigurace jídelny. Ukázky používají boolean false, Python např. u objednavky posílá text „false“. Zaměnitelnost není ověřená.",
   heslo: "Heslo uživatele.", jmeno: "Přihlašovací jméno, u registrace křestní jméno.",
   zustatPrihlasen: "Volba trvalejšího přihlášení.", environment: "Označení prostředí. Web používá W.",
   id: "Identifikátor příslušného účtu nebo osoby podle operace.", idZ: "IDZpravy ze seznamu zpráv.",
   idJ: "Jídelna účtu strávníka.", idU: "Uživatel účtu jídelny.", idO: "Identifikátor osobního účtu.",
-  datum: "Datum nebo interval dle konkrétní operace.", dateFrom: "Začátek období.", dateTo: "Konec období.",
-  pocet: "Cílový počet porcí. Nula obvykle znamená odhlášení.", druh: "Druh jídla z řádku nabídky.",
-  veta: "Identifikátor řádku objednávky.", cisloJidelnicku: "Číslo jídelníčku z daného řádku.",
+  datum: "V požadavcích orderModalDetails, objednejDenS5, poctyJidel a historieKlienta text YYYY-MM-DD. U historie první den měsíce. U jiných operací není jednotný formát ověřený.", dateFrom: "Začátek období.", dateTo: "Konec období.",
+  pocet: "Cílový počet porcí. Python pro S5 předává stav jako pocet, např. číslo 0 pro odhlášení nebo 1 pro přihlášení. Přijetí textu není ověřené.", druh: "Kód z pole druh v řádku nabídky. Přesný význam jednotlivých kódů není ověřený.",
+  veta: "Identifikátor řádku objednávky. V ukázce S5 text, zachovej typ z nabídky.", cisloJidelnicku: "Číslo jídelníčku z řádku. V ukázce S5 text, jednotný typ není ověřený.",
   konto: "Volba konta, v požadavku webu 0.", podminka: "Podmínka výběru. Web posílá prázdný text.",
   fetchGramaze: "Požadovat data o gramáži.", fetchHodnoceni: "Požadovat hodnocení, pokud je dostupné.",
   evCislo: "Evidenční číslo dle dané operace.", uroven: "Úroveň protokolu.", funkce: "Volba funkce nebo název operace.",
@@ -85,7 +85,9 @@ function sample(row) {
 }
 const base = "https://app.strava.cz/api/";
 const notes = {
-  objednavky: "Burza nemá v prohlédnutém webu vlastní čtecí cestu. Pole burza obsahuje nabidka, poptavka, zmena a ostatni. I při vypnuté burze se objevují nulové hodnoty. Web kontroluje také termíny a omezeniObj.bur.",
+  jidelnickyPage: "Datum v ukázce je text DD.MM.YYYY. V nabídce S4 (4.51) jsme v poli druh viděli například kódy 1, 3 a P. Na S5 (5.15) jsme v jednom řádku našli druh i druh_popis. Přesný význam kódů ani vztah mezi oběma poli nemáme ověřený. Z kódu proto neodvozuj název jídla ani typ chodu.",
+  saveOrders: "S4 používá dvojici datum a druh. Klient v XML posílá datum YYYY-MM-DD, jednoznakový druh a celočíselný pocet. Změny před odesláním drží aplikace. Na S5 se nejdřív mění řádek podle veta přes pridejJidloS5 nebo den přes objednejDenS5. Teprve saveOrders s xml=null změny potvrdí.",
+  objednavky: "Na demu S4.51 mělo 22. 12. 2026 všech 30 řádků datum, druh, druh_popis, nazev, cena a omezeni jako text, pocet jako celé číslo. V ukázce S5 jsou veta a cisloJidelnicku text, omezeniObj objekt. Shodné typy a přítomnost polí u všech jídelen nejsou ověřené. Burza nemá v prohlédnutém webu vlastní čtecí cestu. Pole burza obsahuje nabidka, poptavka, zmena a ostatni. I při vypnuté burze se objevují nulové hodnoty. Web kontroluje také termíny a omezeniObj.bur.",
   qr: "Kód 35 zde popisuje nedostupný výpočet částky. Bezprostředně před požadavkem se podařilo ověřit účet. Kód sám o sobě neprokazuje chybu přihlášení.",
   orderModalDetails: "Na S5 jsme při požadavku na hodnocení dostali dílčí chybu. Při fetchHodnoceni nastaveném na false vrátil server gramáže a hodnoceni rovno null.",
   nactiVlastnostiPA: "Ověřeno pouze čtení bez resetu."

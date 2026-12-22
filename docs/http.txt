@@ -40,6 +40,18 @@ fi
 
 Porovnej HTTP stav a typy polí canteen, meals a objednavkyOdDo s ukázkou. Prázdná nabídka sama o sobě neznamená chybu přenosu. Pro verzi a směrování použij s4Polozky, zejména verze[0] a urlwsdl_s[0]. Prázdné směrování je u S4 běžné. Na S5 rozlišuj verzi jídelny od verze služby vrácené přes verzeS5.
 
+## Typy v objednávkách
+
+Na https://www.strava.cz/strava/Stravnik/Demo si můžeš vytvořit účet pro jídelnu 0000. Na začátku každého měsíce se demo účty mažou.
+
+Výřez jednoho řádku z GET /api/objednavky na demu S4.51 dne 22. 12. 2026
+
+    {"datum":"22.12.2026","druh":"4","cena":"25.00","pocet":0}
+
+Na S4 vybíráš změnu podle data a jednoznakového kódu druh. V ukázce S5 je identifikátor veta text. Zachovej typ i hodnotu ze skutečného řádku. Omezení na S4 bylo textové omezeni, v ukázce S5 je omezeniObj objekt. Tyto typy nemáme ověřené na všech jídelnách.
+
+Pro orderModalDetails, objednejDenS5 a poctyJidel převeď DD.MM.YYYY na YYYY-MM-DD. Pro historieKlienta použij první den měsíce. Jiné formáty požadavků nejsou ověřené.
+
 ## Vlastní klient
 
 1. Vyber jen cesty potřebné pro danou funkci. Web používá POST s JSON. Python u některých čtení posílá GET s tělem JSON. Pokud tvůj klient tělo GET nepodporuje, podívej se na webMethod a ověř webovou variantu samostatně. Neměň tělo bez důkazu na URL parametry. Úspěch curl nedokládá podporu CORS v prohlížeči.
