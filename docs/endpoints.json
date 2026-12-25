@@ -375,7 +375,7 @@
       "title": "Vlastnosti relace",
       "group": "Přihlášení a relace",
       "type": "Čtení / reset",
-      "description": "Obnoví informace o účtu. Volba resetTables může ovlivnit rozpracované objednávky. Čtení bylo ověřeno s false.",
+      "description": "Načte údaje a oprávnění účtu. Pro běžné čtení použij resetTables=false. Zachová pracovní tabulky a bývá rychlejší. Volba resetTables=true tabulky resetuje.",
       "versionHint": "S4 / S5",
       "implementedInPython": true,
       "testedByAuthor": true,
@@ -431,7 +431,7 @@
           "hodnoceni": "0"
         }
       },
-      "notes": "Ověřeno pouze čtení bez resetu."
+      "notes": "Na S5 reset zahodí neuložené změny objednávek a může trvat dlouho. Živé měření v katalogu proběhlo pouze s resetTables=false."
     },
     {
       "path": "logOut",

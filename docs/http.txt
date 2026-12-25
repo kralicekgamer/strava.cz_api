@@ -2,6 +2,8 @@
 
 Podklad pro vlastní aplikaci nebo klientskou knihovnu v libovolném jazyce. Nepotřebuješ Python ani spouštění JavaScriptu z dokumentace. Jde o neoficiální pozorování webu app.strava.cz a dvou jídelen, nikoli o zaručenou specifikaci serveru.
 
+Průvodce integrací najdeš na https://strava.kralyk.dev/#pruvodce a přihlášení, cookies a relace na https://strava.kralyk.dev/#relace. Offline otevři docs/index.html a vyber stejnou sekci v navigaci.
+
 ## Najdi existující poznatky
 
 Stáhni https://strava.kralyk.dev/endpoints.json nebo otevři docs/endpoints.json ze stejné revize repozitáře. Pro práci s jednou funkcí vyber jen její položku. Například v terminálu s jq
@@ -21,7 +23,9 @@ Adresu sestav jako baseUrl + path. Zachovej velikost písmen. Detail stejné ces
 - parameters popisuje známá pole napříč variantami. requestExamples jsou zkrácené vzory. Zástupné hodnoty ani číslo 0000 nepoužívej jako živá data. Neznámá povinná pole nehádej.
 - returns a notes obsahují poznatky o výsledku a výjimkách. responseExample.kind rozlišuje model a výřez chyby. null znamená chybějící ukázku, nikoli očekávanou prázdnou odpověď.
 
-## První ověření bez účtu
+## Volitelná ukázka bez účtu
+
+Pro vlastní objednávky přeskoč tuto ukázku a začni přihlášením nebo použij platné SID.
 
 Zadej číslo své jídelny jako čtyři číslice včetně počátečních nul. Tento příklad posílá jediný veřejný požadavek podle Public.getJidelnicekPage. Spouštěj v terminálu s Bash a curl.
 
@@ -55,8 +59,8 @@ Pro orderModalDetails, objednejDenS5 a poctyJidel převeď DD.MM.YYYY na YYYY-MM
 ## Vlastní klient
 
 1. Vyber jen cesty potřebné pro danou funkci. Web používá POST s JSON. Python u některých čtení posílá GET s tělem JSON. Pokud tvůj klient tělo GET nepodporuje, podívej se na webMethod a ověř webovou variantu samostatně. Neměň tělo bez důkazu na URL parametry. Úspěch curl nedokládá podporu CORS v prohlížeči.
-2. Pro soukromá data použij vlastní oprávněný účet. login vytvoří relaci. Uchovej cookies včetně aktualizací odděleně pro každý účet a použij vrácené sid, cislo a s5url. Některé cesty očekávají směrování pod názvem url. Kopíruj názvy přesně podle konkrétního volání.
-3. nactiVlastnostiPA čti s resetTables=false. Respektuj příznaky účtu včetně vydej, pocetJidel, prodej a omezení objednávek. Převzatou relaci nech aktivní. Vlastní dočasnou relaci ukonči přes logOut.
+2. Pro soukromá data použij vlastní oprávněný účet. login vytvoří relaci. Stejné SID můžeš používat opakovaně, dokud platí. Nech HTTP klienta uchovávat cookies včetně aktualizací odděleně pro každý účet. Pro objednavky použij vrácené sid, cislo a s5url. Pro logOut pošli hodnotu s5url v poli url.
+3. Pro běžné čtení objednávek můžeš nactiVlastnostiPA vynechat. Pro načtení údajů o účtu použij resetTables=false. Zachová pracovní tabulky a bývá rychlejší. Volba resetTables=true tabulky resetuje a na S5 zahodí neuložené změny objednávek. Reset může trvat dlouho. Respektuj příznaky účtu včetně vydej, pocetJidel, prodej a omezení objednávek. Převzatou relaci nech aktivní. Vlastní dočasnou relaci ukonči po posledním požadavku přes logOut.
 4. Pro přihlášený jídelníček čti objednavky. Najdi table0, table1 a další podle skutečné odpovědi. Porovnej datum každého řádku. Při přenosu Python varianty dej pozor, že klient u objednavky posílá ignoreCert jako řetězec "false". Obecný vzor používá boolean. Nevypínej ověřování TLS.
 5. U každé odpovědi zkontroluj HTTP stav, JSON a případné vnořené chyby. I HTTP 555 může nést number a message. Kód 3002 sám nedokazuje nepodporovanou verzi. Význam kódu 35 závisí na cestě. Podrobnosti jsou v errors a notes.
 6. Zápisy, změny nastavení a potvrzení zpráv zkoušej na simulovaných odpovědích. Nepouštěj hromadně celý katalog. S4 posílá změny jako escapované XML VFPData do saveOrders. Přesnou strukturu najdeš v orders.py. S5 mění položky postupně a ukládá přes saveOrders s xml=null. Živé měření tyto zápisy neověřilo. Po výpadku zápis automaticky neopakuj.

@@ -158,7 +158,7 @@ Další metody voláš na přihlášeném `api`. Vracejí rovnou data a cookie s
 | `zmenJazyk(lang)` | Od S5.13 změní jazyk účtu i klienta | `POST /api/zmenJazyk` |
 | `logOut()` | Ukončí relaci | `POST /api/logOut` |
 
-> ⚠️ Pro běžné čtení nech `resetTables=False`. S hodnotou `True` může požadavek na S5 trvat dlouho a můžeš přijít o rozpracované změny objednávek.
+> ⚠️ Pro běžné čtení nech `resetTables=False`. Požadavek zachová pracovní tabulky a bývá rychlejší. Na S5 volba `resetTables=True` resetuje pracovní tabulky a zahodí neuložené změny objednávek. Reset může trvat dlouho.
 
 ### Jídelníček a výdej
 

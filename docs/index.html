@@ -7,40 +7,59 @@
   <meta name="description" content="Neoficiální přehled HTTP rozhraní Strava.cz. Parametry, odpovědi a ověření na S4 a S5.">
   <title>Strava.cz · HTTP API</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=5">
   <script defer src="endpoints.js"></script>
   <script defer src="reference.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="guides.js?v=6"></script>
+  <script defer src="app.js?v=6"></script>
 </head>
 <body>
+  <a class="skip" href="#content">Přejít na obsah</a>
   <header>
-    <button id="menu" aria-label="Otevřít navigaci" aria-expanded="false" aria-controls="sidebar">☰</button>
-    <a class="brand" href="#prehled">
+    <a class="brand" href="#start" translate="no">
       <svg viewBox="0 0 34 34" width="34" height="34" fill="none" aria-hidden="true">
         <rect width="34" height="34" rx="9" fill="#087558"/>
         <path d="M8 8v6q0 3 4 3t4-3V8m-4 0v18m12 0V8q-4 2-4 10h4" stroke="white" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>Strava.cz <span>API</span>
     </a>
+    <button id="menu" aria-haspopup="dialog" aria-controls="drawer">
+      <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
+      Hledat
+    </button>
     <nav aria-label="Hlavní navigace">
-      <a href="#prehled">Přehled</a>
-      <a href="#jidelnickyPage" id="reference">Endpointy</a>
-      <a href="#verze">Verze a chyby</a>
+      <a href="#start">Úvod</a>
+      <a href="#pruvodce">Průvodce</a>
+      <a href="#prehled">Endpointy</a>
+      <a href="#relace"><span class="long-label">Přihlášení a relace</span><span class="short-label">Relace</span></a>
+      <a href="#verze"><span class="long-label">Verze a chyby</span><span class="short-label">Chyby</span></a>
     </nav>
     <span class="unofficial">Neoficiální dokumentace</span>
   </header>
   <aside id="sidebar" aria-label="Seznam endpointů">
-    <div class="tools">
-      <label class="search">
-        <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
-        <input type="search" id="search" placeholder="Hledat endpoint…" aria-label="Hledat endpoint"><kbd>/</kbd>
-      </label>
-      <select id="filter" aria-label="Filtrovat endpointy"></select>
+    <div id="explorer">
+      <div class="tools">
+        <div class="bar">
+          <label for="search">Hledat v API</label>
+          <button id="close" aria-label="Zavřít navigaci">×</button>
+        </div>
+        <div class="search">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="m13 13 5 5"/></svg>
+          <input type="search" name="q" id="search" placeholder="Obědy, zůstatek…" autocomplete="off" spellcheck="false" aria-keyshortcuts="/" aria-controls="list">
+          <kbd aria-hidden="true">/</kbd>
+        </div>
+        <select id="filter" name="filter" aria-label="Filtrovat endpointy" aria-controls="list"></select>
+        <div class="bar results">
+          <span id="count" role="status"></span>
+          <button id="reset" hidden>Zrušit filtry</button>
+        </div>
+      </div>
+      <div id="list"></div>
     </div>
-    <div id="list"></div>
   </aside>
-  <div id="shade"></div>
+  <dialog id="drawer" aria-label="Hledání a seznam endpointů"></dialog>
   <main id="content" tabindex="-1">
-    <noscript>Pro zobrazení lokálního katalogu zapni JavaScript.</noscript>
+    <noscript>Pro interaktivní katalog zapni JavaScript nebo otevři <a href="http.txt">návod pro HTTP</a> a <a href="endpoints.json">katalog v JSON</a>.</noscript>
   </main>
+  <div id="feedback" class="sr-only" role="status"></div>
 </body>
 </html>

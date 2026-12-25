@@ -90,7 +90,7 @@ const notes = {
   objednavky: "Na demu S4.51 mělo 22. 12. 2026 všech 30 řádků datum, druh, druh_popis, nazev, cena a omezeni jako text, pocet jako celé číslo. V ukázce S5 jsou veta a cisloJidelnicku text, omezeniObj objekt. Shodné typy a přítomnost polí u všech jídelen nejsou ověřené. Burza nemá v prohlédnutém webu vlastní čtecí cestu. Pole burza obsahuje nabidka, poptavka, zmena a ostatni. I při vypnuté burze se objevují nulové hodnoty. Web kontroluje také termíny a omezeniObj.bur.",
   qr: "Kód 35 zde popisuje nedostupný výpočet částky. Bezprostředně před požadavkem se podařilo ověřit účet. Kód sám o sobě neprokazuje chybu přihlášení.",
   orderModalDetails: "Na S5 jsme při požadavku na hodnocení dostali dílčí chybu. Při fetchHodnoceni nastaveném na false vrátil server gramáže a hodnoceni rovno null.",
-  nactiVlastnostiPA: "Ověřeno pouze čtení bez resetu."
+  nactiVlastnostiPA: "Na S5 reset zahodí neuložené změny objednávek a může trvat dlouho. Živé měření v katalogu proběhlo pouze s resetTables=false."
 };
 const errors = [["6","Jídelna nenalezena."],["14 / 15","Vytvoření nebo platnost SID."],["30 / 13201","Nesoulad údajů jídelny nebo směrování."],["35","Význam závisí na operaci. U QR se neprovádí výpočet částky. U formulářů web zpracovává validační zprávy."],["998","Vypršení časového limitu."],["3002","Nedostupný systém jídelny. Samotný kód nedokazuje trvalou nekompatibilitu."],["10102","Ověření identity."],["13404 / 13405","Jméno nebo heslo."],["13410","Dočasné omezení přihlášení."]];
 function webMethod(row) {
